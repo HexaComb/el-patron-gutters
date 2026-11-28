@@ -66,8 +66,8 @@ Copy stays in the client's voice: plain, confident, a bit of swagger, short sent
 **Key message:** Anybody can install gutters. Not everybody takes pride in the finish.
 
 1. **Hero.** Full-bleed finished-job photo (see Assets: `hero`).
-   - H1: **"Seamless gutters, finished like fine carpentry."**
-   - Sub: "Custom seamless gutters, downspouts, and gutter guards for homes across the Central Valley and Central Coast. Built by a former finish carpenter who sweats the details."
+   - H1: **"Your rain has a new boss."** (plays on the name: *el patrón* = "the boss")
+   - Sub: "Custom seamless gutters, downspouts, and gutter guards that send every drop where it belongs: off your roof and away from your home."
    - CTAs: **Get a Free Estimate** (primary) · **Call (559) 840-9589** (secondary)
    - Trust line: ★★★★★ 5-star Google reviews · Licensed CSLB #1161479 · Fresno & Clovis
 2. **"Anybody can install gutters."** Short manifesto block using the client's own words: *"Anybody can install gutters. Not everybody takes pride in the finish. Clean cuts, straight lines, proper pitch, solid fastening, sealed corners — and leaving every job looking like it belongs on the home."*

@@ -7,3 +7,6 @@ node_modules/
 
 # Local download bundle (duplicate of the site)
 dist/
+
+# Local editor/agent settings
+.claude/
