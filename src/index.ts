@@ -48,7 +48,7 @@ async function handleContact(request: Request, env: AppEnv, url: URL): Promise<R
   }
 
   if (!env.TURNSTILE_SECRET_KEY || !env.RESEND_API_KEY || !env.CONTACT_TO_EMAIL || !env.CONTACT_FROM_EMAIL) {
-    return json({ ok: false, error: "The contact form isn't set up yet. Please call (559) 840-9589." }, 503);
+    return json({ ok: false, error: "The contact form isn't set up yet. Please call (555) 555-0100." }, 503);
   }
 
   let fields: Record<string, string | string[]>;
@@ -84,7 +84,7 @@ async function handleContact(request: Request, env: AppEnv, url: URL): Promise<R
 
   const sent = await sendLeadEmail(lead, env);
   if (!sent) {
-    return json({ ok: false, error: "Something went wrong sending your request. Please call (559) 840-9589." }, 502);
+    return json({ ok: false, error: "Something went wrong sending your request. Please call (555) 555-0100." }, 502);
   }
   return json({ ok: true });
 }

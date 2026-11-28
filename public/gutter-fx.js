@@ -20,6 +20,10 @@
   /* ---------- 2. Hidden hangers scene ---------- */
   const hang = document.querySelector('.hang');
   if (hang) {
+    // On narrow screens, show the first stretch of gutter at a readable size.
+    const narrow = matchMedia('(max-width: 700px)');
+    const fit = () => hang.setAttribute('viewBox', narrow.matches ? '40 0 560 140' : '0 0 1200 140');
+    fit(); narrow.addEventListener('change', fit);
     if (reduce || !('IntersectionObserver' in window)) hang.classList.add('play');
     else {
       const io = new IntersectionObserver((entries) => {
