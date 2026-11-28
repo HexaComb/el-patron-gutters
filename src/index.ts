@@ -1,0 +1,171 @@
+// Secrets live outside wrangler.jsonc (`wrangler secret put` / .dev.vars),
+// so they are typed here as optional: the endpoint must work out whether
+// it has been configured yet.
+type Secrets = {
+  RESEND_API_KEY?: string;
+  TURNSTILE_SECRET_KEY?: string;
+};
+type AppEnv = Env & Secrets;
+
+const MAX_FIELD = 2000;
+const SERVICES = new Set([
+  "seamless-gutters",
+  "gutter-replacement",
+  "gutter-guards",
+  "downspouts",
+  "fascia",
+  "repairs",
+]);
+
+export default {
+  async fetch(request, env): Promise<Response> {
+    const url = new URL(request.url);
+    if (url.pathname === "/api/contact") return handleContact(request, env, url);
+    if (url.pathname.startsWith("/api/")) return json({ ok: false, error: "Not found" }, 404);
+    return env.ASSETS.fetch(request);
+  },
+} satisfies ExportedHandler<AppEnv>;
+
+type Lead = {
+  name: string;
+  phone: string;
+  email: string;
+  location: string;
+  services: string[];
+  message: string;
+  preferred: string;
+};
+
+async function handleContact(request: Request, env: AppEnv, url: URL): Promise<Response> {
+  if (request.method !== "POST") {
+    return json({ ok: false, error: "Method not allowed" }, 405, { Allow: "POST" });
+  }
+
+  // Only accept submissions from this site's own pages.
+  const origin = request.headers.get("Origin");
+  if (origin && new URL(origin).host !== url.host) {
+    return json({ ok: false, error: "Forbidden" }, 403);
+  }
+
+  if (!env.TURNSTILE_SECRET_KEY || !env.RESEND_API_KEY || !env.CONTACT_TO_EMAIL || !env.CONTACT_FROM_EMAIL) {
+    return json({ ok: false, error: "The contact form isn't set up yet. Please call (559) 840-9589." }, 503);
+  }
+
+  let fields: Record<string, string | string[]>;
+  try {
+    fields = await readFields(request);
+  } catch {
+    return json({ ok: false, error: "Couldn't read the form." }, 400);
+  }
+
+  // Honeypot: real visitors never see or fill the "company" field.
+  if (str(fields.company)) return json({ ok: true });
+
+  const token = str(fields["cf-turnstile-response"]);
+  const human = await verifyTurnstile(token, env.TURNSTILE_SECRET_KEY, request.headers.get("CF-Connecting-IP"));
+  if (!human) return json({ ok: false, error: "Please complete the verification and try again." }, 400);
+
+  const lead: Lead = {
+    name: str(fields.name),
+    phone: str(fields.phone),
+    email: str(fields.email),
+    location: str(fields.location),
+    services: list(fields.services).filter((s) => SERVICES.has(s)),
+    message: str(fields.message),
+    preferred: str(fields.preferred),
+  };
+
+  const errors: Record<string, string> = {};
+  if (!lead.name) errors.name = "Enter your name.";
+  if (lead.phone.replace(/\D/g, "").length < 10) errors.phone = "Enter a 10-digit phone number.";
+  if (!lead.location) errors.location = "Enter your street address or city.";
+  if (lead.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) errors.email = "Enter a valid email or leave it blank.";
+  if (Object.keys(errors).length) return json({ ok: false, error: "Please fix the highlighted fields.", errors }, 422);
+
+  const sent = await sendLeadEmail(lead, env);
+  if (!sent) {
+    return json({ ok: false, error: "Something went wrong sending your request. Please call (559) 840-9589." }, 502);
+  }
+  return json({ ok: true });
+}
+
+async function readFields(request: Request): Promise<Record<string, string | string[]>> {
+  const type = request.headers.get("Content-Type") || "";
+  if (type.includes("application/json")) {
+    const body = (await request.json()) as Record<string, unknown>;
+    const out: Record<string, string | string[]> = {};
+    for (const [k, v] of Object.entries(body)) {
+      if (typeof v === "string") out[k] = v;
+      else if (Array.isArray(v)) out[k] = v.filter((x): x is string => typeof x === "string");
+    }
+    return out;
+  }
+  const form = await request.formData();
+  const out: Record<string, string | string[]> = {};
+  for (const key of new Set(form.keys())) {
+    const values = form.getAll(key).filter((v): v is string => typeof v === "string");
+    out[key] = values.length > 1 ? values : (values[0] ?? "");
+  }
+  return out;
+}
+
+async function verifyTurnstile(token: string, secret: string, ip: string | null): Promise<boolean> {
+  if (!token) return false;
+  const body = new FormData();
+  body.append("secret", secret);
+  body.append("response", token);
+  if (ip) body.append("remoteip", ip);
+  const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
+  if (!res.ok) return false;
+  const data = (await res.json()) as { success?: boolean };
+  return data.success === true;
+}
+
+async function sendLeadEmail(lead: Lead, env: AppEnv): Promise<boolean> {
+  const rows: [string, string][] = [
+    ["Name", lead.name],
+    ["Phone", lead.phone],
+    ["Email", lead.email || "—"],
+    ["Address / city", lead.location],
+    ["Services", lead.services.join(", ") || "—"],
+    ["Preferred contact", lead.preferred || "—"],
+    ["Message", lead.message || "—"],
+  ];
+  const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n");
+  const html = `<h2>New estimate request</h2><table cellpadding="6">${rows
+    .map(([k, v]) => `<tr><th align="left" valign="top">${esc(k)}</th><td>${esc(v).replace(/\n/g, "<br>")}</td></tr>`)
+    .join("")}</table>`;
+
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from: env.CONTACT_FROM_EMAIL,
+      to: env.CONTACT_TO_EMAIL.split(",").map((s) => s.trim()).filter(Boolean),
+      reply_to: lead.email || undefined,
+      subject: `Estimate request: ${lead.name} (${lead.location})`,
+      text,
+      html,
+    }),
+  });
+  if (!res.ok) console.error("Resend error", res.status, await res.text());
+  return res.ok;
+}
+
+function str(v: string | string[] | undefined): string {
+  const s = Array.isArray(v) ? (v[0] ?? "") : (v ?? "");
+  return s.trim().slice(0, MAX_FIELD);
+}
+
+function list(v: string | string[] | undefined): string[] {
+  if (!v) return [];
+  return (Array.isArray(v) ? v : [v]).map((s) => s.trim()).filter(Boolean);
+}
+
+function esc(s: string): string {
+  return s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
+function json(data: unknown, status = 200, headers: Record<string, string> = {}): Response {
+  return Response.json(data, { status, headers: { "Cache-Control": "no-store", ...headers } });
+}
