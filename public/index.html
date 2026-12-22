@@ -97,6 +97,7 @@ nav.main ul a:hover{color:var(--copper-lt)}
 .sec-head h2{max-width:16ch}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--bone-2);border:2px solid var(--bone-2)}
 .card{background:var(--bone);padding:28px 26px 30px;display:flex;flex-direction:column;gap:10px;text-decoration:none;position:relative;min-height:220px}
+.card img{width:calc(100% + 52px);max-width:none;margin:-28px -26px 10px;aspect-ratio:3/2;object-fit:cover}
 .card h3{font-size:1.9rem}
 .card p{color:var(--steel-dk);font-size:.975rem}
 .card .go{font-weight:700;color:var(--copper-dk);font-size:.9375rem;margin-top:auto;padding-top:6px}
@@ -108,7 +109,8 @@ nav.main ul a:hover{color:var(--copper-lt)}
 /* details: cut sheet */
 .details{padding-block:96px;background:var(--ink-2);border-block:1px solid var(--ink-3)}
 .details .grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start}
-.details figure img{aspect-ratio:4/3;object-fit:cover;object-position:center 100%;width:100%;border-radius:2px}
+.details .clip{position:relative}
+.details .clip video{display:block;height:auto;aspect-ratio:4/5;object-fit:cover;width:100%;border-radius:2px;background:var(--ink)}
 .details figure figcaption{font-size:.875rem;color:var(--steel);margin-top:10px}
 .cutsheet{list-style:none;padding:0;margin-top:32px;border-top:1px dashed #444}
 .cutsheet li{padding:20px 0 20px 22px;border-bottom:1px dashed #444;position:relative}
@@ -119,23 +121,28 @@ nav.main ul a:hover{color:var(--copper-lt)}
 
 /* before after */
 .story{padding-block:96px}
-.ba{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:40px}
+.ba-head{margin-top:64px}
+.ba-head h3{font-size:2rem}
+.ba-head p{color:#cfc9be;margin-top:6px}
+.ba{display:grid;grid-template-columns:1fr 1fr 0 1fr 1fr;gap:12px;margin-top:24px}
+.ba figure:nth-child(3){grid-column:4}
 .ba figure{position:relative}
 .ba img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:2px}
 .ba .tag{position:absolute;top:14px;left:14px;font:800 1.1rem/1 var(--display);letter-spacing:.1em;text-transform:uppercase;padding:8px 12px;background:var(--ink);color:var(--bone)}
-.ba .ph{aspect-ratio:4/5;border:2px dashed #3a3a3a;border-radius:2px;background:repeating-linear-gradient(135deg,#161616 0 14px,#1a1a1a 14px 28px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:24px}
-.ba .ph span{font:800 1.6rem/1 var(--display);text-transform:uppercase;color:var(--bone)}
-.ba .ph small{color:var(--steel);font-size:.875rem}
 .ba .after .tag{background:var(--copper-lt);color:var(--ink)}
-.ba figcaption.cap{font-size:.875rem;color:var(--steel);margin-top:10px}
 .story .copy{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:end}
 .story .copy p{color:#d9d3c8}
 .story .copy p + p{margin-top:14px}
 .story .copy .kicker{font:800 1.75rem/1.1 var(--display);text-transform:uppercase;color:var(--bone)}
-@media (max-width:860px){.story{padding-block:64px}.story .copy{grid-template-columns:1fr;gap:20px}.ba{grid-template-columns:1fr}.ba img,.ba .ph{aspect-ratio:4/3}}
+@media (max-width:860px){.story{padding-block:64px}.story .copy{grid-template-columns:1fr;gap:20px}.ba{grid-template-columns:1fr 1fr;gap:8px}.ba figure:nth-child(3){grid-column:auto}.ba .tag{top:8px;left:8px;font-size:.95rem;padding:6px 9px}}
 
 /* reviews (light) */
 .reviews{padding-block:96px}
+.reel{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:48px;align-items:center;background:var(--ink);color:var(--bone);padding:32px;margin-bottom:32px;border-radius:2px}
+.reel video{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:2px;background:var(--ink-2)}
+.reel blockquote{margin:0;font:800 clamp(1.9rem,4vw,3.2rem)/1.05 var(--display);text-transform:uppercase;max-width:18ch;text-wrap:balance}
+.reel .by{margin-top:18px;color:#cfc9be}
+@media (max-width:700px){.reel{grid-template-columns:1fr;gap:24px;padding:20px}.reel blockquote{order:-1}}
 .rev-grid{columns:3 300px;column-gap:20px}
 .rev{break-inside:avoid;background:#fff;border:1px solid var(--bone-2);padding:24px;margin-bottom:20px;border-radius:2px}
 .rev .stars{color:var(--copper-dk);letter-spacing:3px;font-size:1.05rem}
@@ -148,6 +155,7 @@ nav.main ul a:hover{color:var(--copper-lt)}
 .process{padding-block:96px}
 .steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;margin-top:48px;counter-reset:s}
 .steps li{border-top:3px solid var(--copper);padding-top:20px}
+.steps img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:2px;margin-bottom:18px}
 .steps .sn{font:900 3.4rem/1 var(--display);color:var(--ink-3);-webkit-text-stroke:1px var(--steel-dk)}
 .steps h3{font-size:1.6rem;margin:10px 0 8px}
 .steps p{color:#cfc9be;font-size:.975rem}
@@ -334,12 +342,12 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
         <a class="btn btn-ghost" href="#">All services</a>
       </div>
       <div class="cards">
-        <a class="card" href="#"><h3>Seamless Gutters</h3><p>5" and 6" K-style, run from coil on site for an exact fit. Your color, your trim.</p><span class="go">Seamless installation →</span></a>
-        <a class="card" href="#"><h3>Gutter Replacement</h3><p>Out with the old (even 40-year-old systems) and in with a clean, sealed, properly pitched run.</p><span class="go">Gutter replacement →</span></a>
-        <a class="card" href="#"><h3>Gutter Guards</h3><p>Screens and guards so the water goes where it should and the leaves stay out.</p><span class="go">Gutter guards →</span></a>
-        <a class="card" href="#"><h3>Downspouts</h3><p>Clean bends and secure fastening that carry rainwater away from your foundation.</p><span class="go">Downspouts &amp; drainage →</span></a>
-        <a class="card" href="#"><h3>Fascia Repair</h3><p>Rotted fascia replaced or refurbished and painted before the new gutters go up.</p><span class="go">Fascia repair →</span></a>
-        <a class="card" href="#"><h3>Leaks &amp; Repairs</h3><p>Overflowing, sagging, or leaking at the corners? We'll find out why and fix it.</p><span class="go">Gutter repair →</span></a>
+        <a class="card" href="#"><img src="img/jobs/svc-seamless.webp" width="800" height="534" loading="lazy" alt="Long blue seamless gutter resting on stands, fresh off the machine"><h3>Seamless Gutters</h3><p>5" and 6" K-style, run from coil on site for an exact fit. Your color, your trim.</p><span class="go">Seamless installation →</span></a>
+        <a class="card" href="#"><img src="img/jobs/svc-replacement.webp" width="800" height="534" loading="lazy" alt="Old gutters full of leaves, taken down and laid on a driveway"><h3>Gutter Replacement</h3><p>Out with the old (even 40-year-old systems) and in with a clean, sealed, properly pitched run.</p><span class="go">Gutter replacement →</span></a>
+        <a class="card" href="#"><img src="img/jobs/svc-guards.webp" width="800" height="534" loading="lazy" alt="Hands fitting a ridged guard onto the top of a blue K-style gutter"><h3>Gutter Guards</h3><p>Screens and guards so the water goes where it should and the leaves stay out.</p><span class="go">Gutter guards →</span></a>
+        <a class="card" href="#"><img src="img/jobs/svc-downspouts.webp" width="800" height="534" loading="lazy" alt="White gutter and downspout on the corner of a green stucco home"><h3>Downspouts</h3><p>Clean bends and secure fastening that carry rainwater away from your foundation.</p><span class="go">Downspouts &amp; drainage →</span></a>
+        <a class="card" href="#"><img src="img/jobs/svc-fascia.webp" width="800" height="534" loading="lazy" alt="Javier brushing primer onto a bare patch of fascia board"><h3>Fascia Repair</h3><p>Rotted fascia replaced or refurbished and painted before the new gutters go up.</p><span class="go">Fascia repair →</span></a>
+        <a class="card" href="#"><img src="img/jobs/svc-repairs.webp" width="800" height="534" loading="lazy" alt="Javier sealing the end of a blue gutter with a caulking gun"><h3>Leaks &amp; Repairs</h3><p>Overflowing, sagging, or leaking at the corners? We'll find out why and fix it.</p><span class="go">Gutter repair →</span></a>
       </div>
     </div>
   </section>
@@ -418,8 +426,14 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
     </div>
     <div class="wrap grid">
       <figure>
-        <img src="img/02.jpg" width="640" height="543" loading="lazy" alt="Marking an outside miter cut on a seamless gutter at the work trailer">
-        <figcaption>Marking an outside miter: every corner is cut and sealed by hand.</figcaption>
+        <div class="clip">
+          <video id="detail-video" muted loop playsinline preload="none" width="720" height="900" poster="video/downspout-poster.jpg" src="video/downspout.mp4" aria-label="Hands fitting a downspout between an upper and a lower gutter, then fastening it"></video>
+          <button class="vid-toggle" type="button" aria-pressed="true" aria-label="Play downspout video">
+            <svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="2" width="3.5" height="12"/><rect x="9.5" y="2" width="3.5" height="12"/></svg>
+            <svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg>
+          </button>
+        </div>
+        <figcaption>Fitting a downspout between two roof lines, then fastening it in place.</figcaption>
       </figure>
       <div>
         <h2 id="det-h">The details we don't skip</h2>
@@ -456,14 +470,26 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
           <p class="rt-note">Real El Patron job. Rain and no-gutter view simulated.</p>
         </div>
       </div>
+      <div class="ba-head">
+        <h3>Same corners, before and after</h3>
+        <p>Another home we did: worn, bare fascia first, then new color-matched gutters.</p>
+      </div>
       <div class="ba">
         <figure>
           <span class="tag">Before</span>
-          <div class="ph" role="img" aria-label="Placeholder for the before photo"><span>Before photo</span><small>Same house, before El Patron</small></div>
+          <img src="img/jobs/ba-corner-before.webp" width="900" height="1126" loading="lazy" alt="Roof corner with peeling paint on the fascia and no gutter">
         </figure>
         <figure class="after">
           <span class="tag">After</span>
-          <div class="ph" role="img" aria-label="Placeholder for the after photo"><span>After photo</span><small>Same house, same angle, after install</small></div>
+          <img src="img/jobs/ba-corner-after.webp" width="900" height="1126" loading="lazy" alt="The same roof corner with repainted fascia and a new bronze gutter">
+        </figure>
+        <figure>
+          <span class="tag">Before</span>
+          <img src="img/jobs/ba-eave-before.webp" width="900" height="1126" loading="lazy" alt="Close view of a bare roof edge with nails showing in the fascia">
+        </figure>
+        <figure class="after">
+          <span class="tag">After</span>
+          <img src="img/jobs/ba-eave-after.webp" width="900" height="1126" loading="lazy" alt="The same roof edge with a new seamless gutter and a clean mitered corner">
         </figure>
       </div>
     </div>
@@ -474,6 +500,13 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
       <div class="sec-head">
         <div><h2 id="rev-h">What homeowners say about Javi &amp; crew</h2></div>
         <a class="btn btn-ghost" href="#">Read all reviews</a>
+      </div>
+      <div class="reel">
+        <video controls playsinline preload="none" width="720" height="1280" poster="video/reviews-poster.jpg" src="video/reviews.mp4" aria-label="Javier talks about how El Patron earns its reviews. 35 seconds, with captions."></video>
+        <div>
+          <blockquote>“When you pay attention to details, customers notice those things.”</blockquote>
+          <p class="by">Javier, on how we earn our reviews</p>
+        </div>
       </div>
       <div class="rev-grid">
         <figure class="rev big"><div class="stars" role="img" aria-label="5 out of 5 stars">★★★★★</div><blockquote>"Javier is an absolute professional. Great work that lasts."</blockquote><figcaption class="who">Google review</figcaption></figure>
@@ -488,12 +521,12 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
 
   <section class="process" aria-labelledby="proc-h">
     <div class="wrap">
-      <h2 id="proc-h">Your process goes here</h2>
+      <h2 id="proc-h">How it works</h2>
       <ol class="steps">
-        <li><span class="sn" aria-hidden="true">01</span><h3>Step title</h3><p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.</p></li>
-        <li><span class="sn" aria-hidden="true">02</span><h3>Step title</h3><p>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi.</p></li>
-        <li><span class="sn" aria-hidden="true">03</span><h3>Step title</h3><p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.</p></li>
-        <li><span class="sn" aria-hidden="true">04</span><h3>Step title</h3><p>Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia.</p></li>
+        <li><img src="img/jobs/step-estimate.webp" width="800" height="600" loading="lazy" alt="Javier holding a large flake of paint that peeled off water-damaged fascia"><span class="sn" aria-hidden="true">01</span><h3>Free estimate</h3><p>We walk your home with you and show you photos of what we find.</p></li>
+        <li><img src="img/jobs/step-color.webp" width="800" height="600" loading="lazy" alt="Hands holding a sample length of blue K-style gutter"><span class="sn" aria-hidden="true">02</span><h3>Pick your look</h3><p>Choose your size, style, and color.</p></li>
+        <li><img src="img/jobs/step-made.webp" width="800" height="600" loading="lazy" alt="El Patron Gutters logo on the side of the on-site gutter machine"><span class="sn" aria-hidden="true">03</span><h3>Made on site</h3><p>Your gutters are custom-made at your home and installed, usually in a day.</p></li>
+        <li><img src="img/jobs/step-final.webp" width="800" height="600" loading="lazy" alt="Finished gray home with new blue gutters along the roofline"><span class="sn" aria-hidden="true">04</span><h3>Final walk&#8209;through</h3><p>We clean up, then walk the finished job with you.</p></li>
       </ol>
     </div>
   </section>
@@ -509,8 +542,8 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
         <img src="img/18.jpg" width="1050" height="1400" loading="lazy" alt="Two-story hillside home with a balcony and new gutters">
         <img src="img/14.jpg" width="1050" height="1400" loading="lazy" alt="Community building with a red tile roof and new gutters">
         <img src="img/12.jpg" width="1050" height="1400" loading="lazy" alt="New-construction stucco home with gutters installed">
-        <img src="img/24.jpg" width="1050" height="1400" loading="lazy" alt="Row of new two-story homes ready for gutters">
-        <img src="img/09.jpg" width="1050" height="1400" loading="lazy" alt="Large new-build home on a cleared lot">
+        <img src="img/jobs/job-aerial.webp" width="900" height="1200" loading="lazy" alt="Aerial view of a hillside home with a pool and new white gutters around the whole roofline">
+        <img src="img/jobs/job-roofline.webp" width="900" height="1200" loading="lazy" alt="Overhead view of a shingle roof edged with new blue gutters">
       </div>
     </div>
   </section>
@@ -558,6 +591,24 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
   <a class="call" href="tel:+15555550100" aria-label="Call (555) 555-0100">Call (555) 555-0100</a>
   <a class="est" href="#contact">Free Estimate</a>
 </nav>
+<script>
+(() => {
+  const v = document.getElementById('detail-video');
+  const btn = v.parentElement.querySelector('.vid-toggle');
+  let wanted = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const show = () => {
+    btn.setAttribute('aria-pressed', String(v.paused));
+    btn.setAttribute('aria-label', v.paused ? 'Play downspout video' : 'Pause downspout video');
+  };
+  v.addEventListener('play', show);
+  v.addEventListener('pause', show);
+  btn.addEventListener('click', () => { wanted = v.paused; wanted ? v.play().catch(() => {}) : v.pause(); });
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && wanted) v.play().catch(() => {});
+    else if (!e.isIntersecting) v.pause();
+  }, { threshold: 0.25 }).observe(v);
+})();
+</script>
 <script src="gutter-fx.js" defer></script>
 </body>
 </html>
