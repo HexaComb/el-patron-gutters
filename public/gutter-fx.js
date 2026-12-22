@@ -33,318 +33,262 @@
     }
   }
 
-  /* ---------- 3. Rain test ---------- */
+  /* ---------- 3. Rain test ----------
+     A real El Patron job, regraded to a storm. Three aligned plates (gutters, no
+     gutters, standing water) are composited on canvas and the water is simulated
+     on top. All scene coordinates are in plate pixels (2000 x 1250). */
   const canvas = document.getElementById('rain');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   const buttons = [...document.querySelectorAll('.rt-toggle button')];
   const status = document.querySelector('.rt-status');
   const STATUS = {
-    gutters: 'With gutters: the roof drains into the downspouts and out onto splash blocks, away from the foundation.',
+    gutters: 'With gutters: the roof drains into the downspouts and runs out away from the foundation.',
     none: 'No gutters: rain sheets off the roof edge and pools against the foundation.'
   };
 
-  let W = 0, H = 0, dpr = 1, g = null;
-  let mode = 'gutters', gt = 1, puddle = 0;
-  let drops = [], runs = [], falls = [], pipe = [], outs = [], splashes = [];
-  let spawnAcc = 0;
-
-  // Everything is sized from one unit, u = one foot on a 28 ft wide house.
-  const geom = () => {
-    const o = {};
-    o.u = Math.min(W * 0.023, H * 0.038);
-    const u = o.u;
-    o.ground = H * 0.8;
-    o.houseW = 28 * u; o.wallH = 10 * u; o.over = 1.5 * u;
-    o.wallL = W / 2 - o.houseW / 2; o.wallR = W / 2 + o.houseW / 2;
-    o.eave = o.ground - o.wallH;
-    o.eL = o.wallL - o.over; o.eR = o.wallR + o.over;
-    o.peakX = W / 2; o.peakY = o.eave - (o.houseW / 2 + o.over) * 0.5; // 6/12 pitch
-    o.rake = 0.55 * u;                 // roof edge thickness
-    o.gw = 0.75 * u; o.gh = 0.62 * u;  // 5" K-style, lightly exaggerated to read on screen
-    o.dsw = Math.max(3, 0.36 * u);     // 2x3 downspout
-    o.kick = 3.2 * u;                  // extension out onto the splash block
-    return o;
+  const PW = 2000, PH = 1250;
+  const EAVE = [[98, 280], [370, 312], [600, 341], [800, 367], [1000, 389], [1200, 409], [1450, 434], [1700, 460], [1800, 469]];
+  const LIP = [[98, 234], [370, 275], [600, 311], [800, 341], [1000, 366], [1200, 388], [1450, 413], [1700, 440], [1800, 460]];
+  const RIDGE = [[20, 24], [700, 155], [1085, 287], [1235, 290], [1430, 314], [1730, 440]];
+  const SLAB = [[0, 885], [185, 866], [365, 1110], [1670, 818], [2000, 780], [2000, 850], [1935, 850], [840, 1250], [0, 1250]];
+  // Where the two real downspouts let go of the water, and the area each end covers in the plate
+  const OUTLETS = [
+    { x: 207, y: 1124, dx: -1, dy: 0.17, reach: 185, k: 0.68, end: [[300, 1040], [348, 1040], [348, 1108], [224, 1141], [197, 1136], [198, 1106]] },
+    { x: 1684, y: 817, dx: 1, dy: 0.3, reach: 58, k: 0.29, end: [[1668, 780], [1688, 780], [1688, 822], [1668, 822]] }
+  ].map((o) => ({ ...o, on: 1 }));
+  // The pour drops off the lip, then slows and widens across the slab.
+  // d = distance from the mouth, u = position across the stream (-1..1).
+  const pour = (o, d, u) => {
+    const t = Math.max(0, d) / o.reach;
+    return [o.x + o.dx * d, o.y + d * o.dy + 9 * o.k * Math.min(1, d / (16 * o.k)) + u * (8 + 36 * Math.pow(t, 0.75)) * o.k];
   };
-  const roofY = (x) => x <= g.peakX
-    ? g.eave + (g.peakY - g.eave) * (x - g.eL) / (g.peakX - g.eL)
-    : g.eave + (g.peakY - g.eave) * (g.eR - x) / (g.eR - g.peakX);
 
-  // Gutter + downspout layout for one side (s = -1 left, +1 right)
-  const sideGeom = (s) => {
-    const u = g.u, f = s < 0 ? g.eL : g.eR;
-    const x1 = f + s * g.gw, y0 = g.eave + 0.05 * u, y1 = y0 + g.gh;
-    const xo = f + s * g.gw * 0.5;
-    const wallX = s < 0 ? g.wallL : g.wallR;
-    const xw = wallX + s * (g.dsw / 2 + 0.12 * u);
-    const yOff = y1 + 0.45 * u;
-    const yWall = yOff + Math.abs(xo - xw) * 0.9;
-    const yB = g.ground - 0.8 * u;
-    const xEnd = xw + s * g.kick, yEnd = g.ground - 0.32 * u;
-    return { f, x1, y0, y1, xo, wallX, xw, yOff, yWall, yB, xEnd, yEnd };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const at = (line, x) => {
+    if (x <= line[0][0]) return line[0][1];
+    for (let i = 1; i < line.length; i++) if (x <= line[i][0]) {
+      const [a, b] = line[i - 1], [c, d] = line[i];
+      return b + (d - b) * (x - a) / (c - a);
+    }
+    return line[line.length - 1][1];
   };
+  const dripY = (x) => 1157 - (x - 374) * 0.2335;                 // where the eave drips onto the slab
+  const depth = (x) => (dripY(x) - at(EAVE, x)) / 845;            // perspective: 1 near, ~0.45 far
+  const inside = (P, x, y) => {
+    let c = false;
+    for (let i = 0, j = P.length - 1; i < P.length; j = i++) {
+      const [a, b] = P[i], [d, e] = P[j];
+      if ((b > y) !== (e > y) && x < (d - a) * (y - b) / (e - b) + a) c = !c;
+    }
+    return c;
+  };
+
+  const source = {}, plates = {};      // decoded images, and copies pre-scaled to the canvas
+  let ready = false, view = { s: 1, x: 0, y: 0, w: PW, h: PH };
+  let mode = 'gutters', wipe = 1, puddle = 0, clock = 0;
+  let rain = [], falls = [], flecks = [], rings = [], mist = [], flow = [], glints = [];
+  const owed = {};
+
+  // Water leaves a roof edge at the same low spots, so drip sites are fixed.
+  const sites = [];
+  for (let x = 104; x < 1796;) {
+    const k = depth(x);
+    sites.push({ x, k, rate: rnd(5, 17), heavy: Math.random() < 0.3, ph: rnd(0, 9), next: 0 });
+    x += rnd(5, 21) * k;
+  }
+
+  const every = (key, rate, dt, fn) => {
+    owed[key] = (owed[key] || 0) + rate * dt;
+    while (owed[key] >= 1) { owed[key] -= 1; fn(); }
+  };
+  const sprite = document.createElement('canvas');
+  sprite.width = sprite.height = 64;
+  {
+    const c = sprite.getContext('2d'), r = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, 'rgba(205,218,228,1)'); r.addColorStop(1, 'rgba(205,218,228,0)');
+    c.fillStyle = r; c.fillRect(0, 0, 64, 64);
+  }
 
   const resize = () => {
-    dpr = Math.min(2, devicePixelRatio || 1);
-    W = canvas.clientWidth; H = canvas.clientHeight;
+    const dpr = Math.min(1.5, devicePixelRatio || 1);
+    const W = canvas.clientWidth, H = canvas.clientHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g = geom();
-    drops = []; runs = []; falls = []; pipe = []; outs = []; splashes = [];
+    // Cover-fit. Narrow screens keep the near corner, where the downspout is.
+    const s = Math.max(W / PW, H / PH), w = W / s, h = H / s;
+    view = { s: s * dpr, x: 0, y: (PH - h) * 0.62, w, h };
+    if (!ready) return;
+    for (const n in source) {
+      const c = plates[n] || (plates[n] = document.createElement('canvas'));
+      c.width = canvas.width; c.height = canvas.height;
+      const p = c.getContext('2d');
+      p.imageSmoothingQuality = 'high';
+      p.drawImage(source[n], 0, view.y, w, h, 0, 0, c.width, c.height);
+    }
   };
 
-  const splash = (x, y, n = 2, power = 1) => {
-    const k = g.u / 17;
-    for (let i = 0; i < n; i++) splashes.push({ x, y, vx: (Math.random() - 0.5) * 110 * power * k, vy: -(50 + Math.random() * 100) * power * k, life: 0.35 });
+  const crown = (x, y, k, n) => {
+    for (let i = 0; i < n; i++) flecks.push({ x, y, vx: rnd(-120, 120) * k, vy: rnd(-260, -70) * k, g: 1500 * k, r: rnd(0.8, 2) * Math.max(0.6, k), life: rnd(0.12, 0.34) });
   };
 
   const step = (dt) => {
-    const k = g.u / 17;
-    gt += ((mode === 'gutters' ? 1 : 0) - gt) * Math.min(1, dt * 5);
-    const caught = gt > 0.5;
+    clock += dt;
+    const target = mode === 'gutters' ? 1 : 0;
+    wipe += Math.sign(target - wipe) * Math.min(Math.abs(target - wipe), dt / 1.1);
+    const edge = wipe * 1850;                                      // gutter exists left of this x
 
-    spawnAcc += dt * W * 0.5;
-    while (spawnAcc > 1) {
-      spawnAcc -= 1;
-      drops.push({ x: Math.random() * (W + 60) - 20, y: -20 - Math.random() * 40, vy: (720 + Math.random() * 260) * Math.max(0.6, k), len: (10 + Math.random() * 10) * Math.max(0.6, k) });
-    }
+    // Three depths of rain: far drizzle, mid, and a few blurred streaks near the lens
+    const area = view.w / PW;
+    const drop = (z) => rain.push({ z, x: rnd(-20, view.w + 160), y: view.y - 120, end: z === 2 ? view.y + view.h + 140 : rnd(view.y + view.h * 0.35, view.y + view.h + 60), v: [1150, 1750, 2900][z] * rnd(0.88, 1.12) });
+    every('far', 520 * area, dt, () => drop(0));
+    every('mid', 230 * area, dt, () => drop(1));
+    every('near', 26 * area, dt, () => drop(2));
+    rain = rain.filter((d) => { d.y += d.v * dt; d.x -= d.v * dt * 0.07; return d.y < d.end; });
 
-    for (let i = drops.length - 1; i >= 0; i--) {
-      const d = drops[i];
-      d.y += d.vy * dt; d.x -= 40 * dt;
-      if (d.x > g.eL && d.x < g.eR && d.y >= roofY(d.x)) {
-        runs.push({ x: d.x, side: d.x < g.peakX ? -1 : 1, v: (70 + Math.random() * 40) * k });
-        drops.splice(i, 1);
-      } else if (d.y >= g.ground) {
-        if (Math.random() < 0.25) splash(d.x, g.ground, 1, 0.5);
-        drops.splice(i, 1);
-      }
-    }
+    // Drops bursting on shingles and slab
+    every('roof', 420 * area, dt, () => {
+      const x = rnd(110, 1690), t = Math.random(), top = at(RIDGE, x), low = at(LIP, x);
+      const y = top + (low - top) * t;
+      if (x > 815 && x < 1240 && y < 190 + (x - 815) * 0.3) return;
+      const k = 0.35 + 0.45 * t * depth(x);
+      crown(x, y, k * 0.5, 1);
+      if (Math.random() < 0.35) glints.push({ x, y, t: 0, len: rnd(8, 20) * k, v: rnd(70, 150) * k });
+    });
+    every('slab', 150 * area, dt, () => {
+      const x = rnd(0, 1900), y = rnd(780, PH);
+      if (!inside(SLAB, x, y)) return;
+      const k = Math.max(0.35, (y - 600) / 600);
+      crown(x, y, k * 0.45, 2);
+      rings.push({ x, y, k: k * 0.55, life: 0, max: 0.45 });
+    });
+    glints = glints.filter((q) => { q.t += dt; q.y += q.v * dt; q.x += q.v * 0.12 * dt; return q.t < 0.7 && q.y < at(LIP, q.x); });
 
-    for (let i = runs.length - 1; i >= 0; i--) {
-      const r = runs[i];
-      r.v += 240 * k * dt;
-      r.x += r.side * r.v * dt;
-      const edge = r.side < 0 ? g.eL : g.eR;
-      if ((r.side < 0 && r.x <= edge) || (r.side > 0 && r.x >= edge)) {
-        if (caught) pipe.push({ side: r.side, t: 0.35 + Math.random() * 0.15 });
-        else falls.push({ x: edge + r.side * 0.1 * g.u, y: g.eave + 0.2 * g.u, vx: r.side * (25 + Math.random() * 25) * k, vy: 20 });
-        runs.splice(i, 1);
-      }
+    // Bare eave: water lets go of the roof edge and free-falls to the drip line
+    for (const s of sites) {
+      if (s.x < edge) { s.next = clock + Math.random() * 0.15; continue; }
+      if (s.x > view.w + 40 || clock < s.next) continue;
+      s.next = clock + rnd(0.5, 1.5) / s.rate;
+      falls.push({ x: s.x + rnd(-1.5, 1.5), y: at(EAVE, s.x), vy: rnd(20, 90) * s.k, vx: rnd(-7, 7) * s.k, k: s.k, r: (s.heavy ? rnd(1.5, 3.2) : rnd(0.9, 1.9)) * Math.max(0.55, s.k), end: dripY(s.x) + rnd(-7, 9) * s.k, blur: rnd(0.008, 0.034), tone: `rgba(222,233,241,${rnd(0.14, 0.44).toFixed(2)})` });
     }
+    falls = falls.filter((f) => {
+      f.vy += 2700 * f.k * dt; f.y += f.vy * dt; f.x += f.vx * dt;
+      if (f.y < f.end) return true;
+      crown(f.x, f.end, f.k, 3);
+      if (Math.random() < 0.3) rings.push({ x: f.x, y: f.end, k: f.k, life: 0, max: 0.6 });
+      if (Math.random() < 0.10) mist.push({ x: f.x, y: f.end - 8 * f.k, k: f.k, life: 0, max: rnd(0.6, 1.2) });
+      return false;
+    });
+    const bare = 1 - wipe;
+    puddle += ((bare > 0.5 ? 1 : 0) - puddle) * Math.min(1, dt * (bare > 0.5 ? 0.45 : 0.8));
 
-    for (let i = falls.length - 1; i >= 0; i--) {
-      const f = falls[i];
-      f.vy += 1400 * k * dt; f.x += f.vx * dt; f.y += f.vy * dt;
-      if (f.y >= g.ground) {
-        splash(f.x, g.ground, 2, 0.9);
-        puddle = Math.min(1, puddle + 0.0025);
-        falls.splice(i, 1);
-      }
-    }
+    // Gutters on: the same water leaves at the downspout outlets
+    OUTLETS.forEach((o, i) => {
+      o.on += ((edge > o.x + 80 ? 1 : 0) - o.on) * Math.min(1, dt * 3.5);
+      if (o.on < 0.25 || o.x > view.w) return;
+      every('out' + i, 44, dt, () => flow.push({ o, d: rnd(-3, 4) * o.k, u: rnd(-0.95, 0.95), v: rnd(75, 125) * o.k, life: 0, max: rnd(1.3, 2.4), r: rnd(1.2, 2.8) * o.k, a: rnd(0.22, 0.52) }));
+      every('spit' + i, 7, dt, () => { const [x, y] = pour(o, rnd(10, 26) * o.k, rnd(-0.8, 0.8)); crown(x, y, o.k * 0.28, 2); });
+      every('lap' + i, 3, dt, () => { const [x, y] = pour(o, rnd(0.15, 0.8) * o.reach, rnd(-0.7, 0.7)); rings.push({ x, y, k: o.k * 0.8, life: 0, max: 0.9 }); });
+    });
+    flow = flow.filter((q) => { q.life += dt; q.d += q.v * dt; q.v *= 1 - 0.35 * dt; return q.life < q.max; });
 
-    for (let i = pipe.length - 1; i >= 0; i--) {
-      const p = pipe[i];
-      p.t -= dt;
-      if (p.t <= 0) {
-        const sg = sideGeom(p.side);
-        outs.push({ x: sg.xEnd, y: sg.yEnd, vx: p.side * (70 + Math.random() * 50) * k, vy: -5 - Math.random() * 20 });
-        pipe.splice(i, 1);
-      }
-    }
-    for (let i = outs.length - 1; i >= 0; i--) {
-      const o = outs[i];
-      o.vy += 1400 * k * dt; o.x += o.vx * dt; o.y += o.vy * dt;
-      if (o.y >= g.ground) { if (Math.random() < 0.5) splash(o.x, g.ground, 1, 0.6); outs.splice(i, 1); }
-    }
-
-    if (caught) puddle = Math.max(0, puddle - dt * 0.12);
-
-    for (let i = splashes.length - 1; i >= 0; i--) {
-      const s = splashes[i];
-      s.life -= dt; s.vy += 900 * k * dt; s.x += s.vx * dt; s.y += s.vy * dt;
-      if (s.life <= 0) splashes.splice(i, 1);
-    }
+    flecks = flecks.filter((q) => { q.life -= dt; q.vy += q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; return q.life > 0; });
+    rings = rings.filter((q) => (q.life += dt) < q.max);
+    mist = mist.filter((q) => { q.life += dt; q.y -= 14 * q.k * dt; q.x -= 10 * dt; return q.life < q.max; });
   };
 
-  const COPPER = '#C46A2B', COPPER_HI = '#F0B07C', COPPER_DK = '#8A4416', WATER = 'rgba(160,196,218,';
-  const SIDING = '#3a3631', TRIM = '#5a544c';
-
-  const drawGutterSystem = (s, a) => {
-    const u = g.u, p = sideGeom(s);
-    ctx.save();
-    ctx.globalAlpha = a;
-    ctx.translate(0, (1 - a) * 1.4 * u);
-
-    // downspout: short drop, offset elbows back under the eave, down the wall, kick out
-    const path = () => {
-      ctx.beginPath();
-      ctx.moveTo(p.xo, p.y1 - 0.05 * u);
-      ctx.lineTo(p.xo, p.yOff);
-      ctx.lineTo(p.xw, p.yWall);
-      ctx.lineTo(p.xw, p.yB);
-      ctx.quadraticCurveTo(p.xw, p.yEnd, p.xw + s * 0.7 * u, p.yEnd);
-      ctx.lineTo(p.xEnd, p.yEnd + 0.08 * u);
-    };
-    ctx.lineJoin = 'round'; ctx.lineCap = 'butt';
-    path(); ctx.strokeStyle = COPPER_DK; ctx.lineWidth = g.dsw + 1.2; ctx.stroke();
-    path(); ctx.strokeStyle = COPPER; ctx.lineWidth = g.dsw; ctx.stroke();
-    // highlight down the wall run
-    ctx.strokeStyle = 'rgba(255,225,195,.38)'; ctx.lineWidth = Math.max(1, g.dsw * 0.22);
-    ctx.beginPath(); ctx.moveTo(p.xw - s * g.dsw * 0.22, p.yWall + 0.3 * u); ctx.lineTo(p.xw - s * g.dsw * 0.22, p.yB - 0.2 * u); ctx.stroke();
-    // straps
-    ctx.fillStyle = COPPER_DK;
-    for (let y = p.yWall + 1.2 * u; y < p.yB - 0.6 * u; y += 3 * u) ctx.fillRect(p.xw - g.dsw / 2 - 0.08 * u, y, g.dsw + 0.16 * u, Math.max(1.5, 0.16 * u));
-    // splash block
-    ctx.fillStyle = '#6d6962';
-    const bx0 = p.xEnd - s * 0.2 * u, bx1 = p.xEnd + s * 1.7 * u;
-    ctx.beginPath();
-    ctx.moveTo(bx0, g.ground); ctx.lineTo(bx0, g.ground - 0.12 * u); ctx.lineTo(bx1, g.ground - 0.04 * u); ctx.lineTo(bx1, g.ground);
-    ctx.closePath(); ctx.fill();
-
-    // K-style gutter profile hung on the roof edge
-    const x0 = p.f, dx = s * g.gw, gh = g.gh;
-    const grad = ctx.createLinearGradient(0, p.y0, 0, p.y1);
-    grad.addColorStop(0, '#E08A45'); grad.addColorStop(0.5, COPPER); grad.addColorStop(1, COPPER_DK);
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.moveTo(x0, p.y0);
-    ctx.lineTo(x0, p.y1);
-    ctx.lineTo(x0 + dx * 0.72, p.y1);
-    ctx.quadraticCurveTo(p.x1, p.y1, p.x1, p.y1 - gh * 0.3);
-    ctx.lineTo(x0 + dx * 0.86, p.y1 - gh * 0.52);
-    ctx.lineTo(p.x1, p.y1 - gh * 0.74);
-    ctx.lineTo(p.x1, p.y0);
-    ctx.closePath(); ctx.fill();
-    // rolled front lip + face highlight
-    ctx.fillStyle = COPPER_HI;
-    ctx.beginPath(); ctx.arc(p.x1, p.y0, Math.max(1.2, 0.1 * u), 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,225,195,.45)'; ctx.lineWidth = Math.max(1, 0.07 * u);
-    ctx.beginPath(); ctx.moveTo(p.x1, p.y0); ctx.lineTo(p.x1, p.y1 - gh * 0.74); ctx.stroke();
-    ctx.restore();
-  };
+  const trace = (P) => { ctx.beginPath(); P.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); };
 
   const draw = () => {
-    const u = g.u;
-    ctx.clearRect(0, 0, W, H);
-    const sky = ctx.createLinearGradient(0, 0, 0, g.ground);
-    sky.addColorStop(0, '#0f1013'); sky.addColorStop(1, '#1c1d21');
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    if (!ready) return;
+    const { s, x: vx, y: vy, w, h } = view;
+    ctx.setTransform(s, 0, 0, s, -vx * s, -vy * s);
+    ctx.globalAlpha = 1;
 
-    // far hills
-    ctx.fillStyle = '#16171a';
-    ctx.beginPath(); ctx.moveTo(0, g.ground);
-    ctx.bezierCurveTo(W * 0.18, g.ground - 5 * u, W * 0.36, g.ground - 1.5 * u, W * 0.55, g.ground - 3.5 * u);
-    ctx.bezierCurveTo(W * 0.75, g.ground - 6 * u, W * 0.9, g.ground - 2 * u, W, g.ground - 3 * u);
-    ctx.lineTo(W, g.ground); ctx.closePath(); ctx.fill();
-
-    // ground
-    const soil = ctx.createLinearGradient(0, g.ground, 0, H);
-    soil.addColorStop(0, '#22201b'); soil.addColorStop(1, '#171512');
-    ctx.fillStyle = soil; ctx.fillRect(0, g.ground, W, H - g.ground);
-    ctx.fillStyle = '#26321f'; ctx.fillRect(0, g.ground - 0.15 * u, W, 0.35 * u);
-
-    // house body (walls + gable) with lap siding
-    const apexY = g.peakY + g.rake * 1.15;
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(g.wallL, g.ground); ctx.lineTo(g.wallL, g.eave + g.rake); ctx.lineTo(g.peakX, apexY);
-    ctx.lineTo(g.wallR, g.eave + g.rake); ctx.lineTo(g.wallR, g.ground); ctx.closePath();
-    ctx.fillStyle = SIDING; ctx.fill();
-    ctx.clip();
-    const lap = 0.5 * u;
-    for (let y = g.ground; y > g.peakY; y -= lap) {
-      ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(g.wallL, y - 1, g.houseW, 1);
-      ctx.fillStyle = 'rgba(255,255,255,.035)'; ctx.fillRect(g.wallL, y - lap + 1, g.houseW, 1);
+    // Plates: the gutter run is revealed left to right along the eave
+    const edge = wipe * 1850;
+    ctx.drawImage(wipe >= 1 ? plates.gutters : plates.none, vx, vy, w, h);
+    if (wipe > 0 && wipe < 1) {
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, edge, PH); ctx.clip();
+      ctx.drawImage(plates.gutters, vx, vy, w, h); ctx.restore();
     }
-    // soft light from the window
-    const glow = ctx.createRadialGradient(g.wallL + 7.25 * u, g.eave + 4.6 * u, 0, g.wallL + 7.25 * u, g.eave + 4.6 * u, 9 * u);
-    glow.addColorStop(0, 'rgba(224,138,69,.16)'); glow.addColorStop(1, 'rgba(224,138,69,0)');
-    ctx.fillStyle = glow; ctx.fillRect(g.wallL, g.peakY, g.houseW, g.ground - g.peakY);
-    ctx.restore();
-
-    // corner boards + foundation
-    ctx.fillStyle = TRIM;
-    ctx.fillRect(g.wallL, g.eave, 0.35 * u, g.wallH); ctx.fillRect(g.wallR - 0.35 * u, g.eave, 0.35 * u, g.wallH);
-    ctx.fillStyle = '#4a4741'; ctx.fillRect(g.wallL - 0.1 * u, g.ground - 0.65 * u, g.houseW + 0.2 * u, 0.65 * u);
     if (puddle > 0.01) {
-      ctx.fillStyle = `rgba(15,25,35,${0.55 * puddle})`;
-      ctx.fillRect(g.wallL - 0.1 * u, g.ground - (0.65 + 1.6 * puddle) * u, g.houseW + 0.2 * u, (0.65 + 1.6 * puddle) * u);
+      ctx.save(); trace(SLAB); ctx.clip(); ctx.globalAlpha = puddle;
+      ctx.drawImage(plates.puddles, vx, vy, w, h); ctx.restore();
     }
 
-    // gable vent
-    const vw = 1.7 * u, vh = 1.1 * u, vx = g.peakX - vw / 2, vy = g.peakY + 2.4 * u;
-    ctx.fillStyle = TRIM; ctx.fillRect(vx - 0.15 * u, vy - 0.15 * u, vw + 0.3 * u, vh + 0.3 * u);
-    ctx.fillStyle = '#211f1c'; ctx.fillRect(vx, vy, vw, vh);
-    ctx.fillStyle = '#3b3833';
-    for (let i = 1; i < 4; i++) ctx.fillRect(vx, vy + i * vh / 4 - 0.06 * u, vw, 0.12 * u);
+    // Keep the downspout ends on top while the standing water drains away
+    if (wipe > 0 && puddle > 0.01) for (const { end } of OUTLETS) {
+      if (edge < end[2][0] + 20) continue;
+      ctx.save(); trace(end); ctx.clip();
+      ctx.drawImage(plates.gutters, vx, vy, w, h); ctx.restore();
+    }
 
-    // window with trim, mullions, sill
-    const wx = g.wallL + 5 * u, wy = g.eave + 2.6 * u, ww = 4.5 * u, wh = 4 * u;
-    ctx.fillStyle = '#6a645b'; ctx.fillRect(wx - 0.3 * u, wy - 0.3 * u, ww + 0.6 * u, wh + 0.6 * u);
-    const glass = ctx.createLinearGradient(0, wy, 0, wy + wh);
-    glass.addColorStop(0, '#d9874a'); glass.addColorStop(1, '#8c4b1f');
-    ctx.fillStyle = glass; ctx.fillRect(wx, wy, ww, wh);
-    ctx.fillStyle = '#4a4036';
-    ctx.fillRect(wx + ww / 2 - 0.09 * u, wy, 0.18 * u, wh); ctx.fillRect(wx, wy + wh / 2 - 0.09 * u, ww, 0.18 * u);
-    ctx.fillStyle = '#7a736a'; ctx.fillRect(wx - 0.5 * u, wy + wh + 0.2 * u, ww + 1 * u, 0.3 * u);
-
-    // door with trim and knob
-    const dw = 3.1 * u, dh = 6.8 * u, dx = g.wallR - 8.5 * u, dy = g.ground - 0.65 * u - dh;
-    ctx.fillStyle = '#6a645b'; ctx.fillRect(dx - 0.3 * u, dy - 0.3 * u, dw + 0.6 * u, dh + 0.3 * u);
-    ctx.fillStyle = '#211d19'; ctx.fillRect(dx, dy, dw, dh);
-    ctx.strokeStyle = 'rgba(255,255,255,.06)'; ctx.lineWidth = 1;
-    ctx.strokeRect(dx + 0.45 * u, dy + 0.5 * u, dw - 0.9 * u, dh * 0.38); ctx.strokeRect(dx + 0.45 * u, dy + dh * 0.5, dw - 0.9 * u, dh * 0.42);
-    ctx.fillStyle = COPPER_HI; ctx.beginPath(); ctx.arc(dx + dw - 0.5 * u, dy + dh * 0.52, Math.max(1.2, 0.14 * u), 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#56524b'; ctx.fillRect(dx - 0.8 * u, g.ground - 0.3 * u, dw + 1.6 * u, 0.3 * u);
-
-    // roof edge (rake) with drip-edge highlight and trim
-    ctx.fillStyle = '#1a1a1a';
+    ctx.lineCap = 'round';
+    // Water sliding down the shingles
+    ctx.strokeStyle = 'rgba(205,220,232,.22)'; ctx.lineWidth = 1.3;
     ctx.beginPath();
-    ctx.moveTo(g.eL, g.eave); ctx.lineTo(g.peakX, g.peakY); ctx.lineTo(g.eR, g.eave);
-    ctx.lineTo(g.eR, g.eave + g.rake); ctx.lineTo(g.peakX, g.peakY + g.rake * 1.15); ctx.lineTo(g.eL, g.eave + g.rake);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#6a665f'; ctx.lineWidth = Math.max(1, 0.1 * u);
-    ctx.beginPath(); ctx.moveTo(g.eL, g.eave); ctx.lineTo(g.peakX, g.peakY); ctx.lineTo(g.eR, g.eave); ctx.stroke();
-    ctx.strokeStyle = TRIM; ctx.lineWidth = Math.max(1, 0.16 * u);
-    ctx.beginPath(); ctx.moveTo(g.eL, g.eave + g.rake); ctx.lineTo(g.peakX, g.peakY + g.rake * 1.15); ctx.lineTo(g.eR, g.eave + g.rake); ctx.stroke();
-    // soffit returns under the overhang
-    ctx.fillStyle = '#2a2724';
-    ctx.fillRect(g.eL, g.eave + g.rake, g.over, 0.22 * u); ctx.fillRect(g.wallR, g.eave + g.rake, g.over, 0.22 * u);
+    for (const q of glints) { ctx.moveTo(q.x, q.y); ctx.lineTo(q.x + q.len * 0.12, q.y + q.len); }
+    ctx.stroke();
 
-    // shrubs under the window
-    [[g.wallL + 4.2 * u, 1.5], [g.wallL + 6.6 * u, 1.9], [g.wallL + 9.2 * u, 1.4]].forEach(([x, r], i) => {
-      ctx.fillStyle = i % 2 ? '#23301f' : '#1d281a';
-      ctx.beginPath(); ctx.ellipse(x, g.ground - 0.55 * r * u, r * u, 0.75 * r * u, 0, Math.PI, 0); ctx.fill();
+    // Ripples
+    ctx.lineWidth = 1.1;
+    for (const q of rings) {
+      const t = q.life / q.max;
+      ctx.strokeStyle = `rgba(215,228,238,${0.34 * (1 - t)})`;
+      ctx.beginPath(); ctx.ellipse(q.x, q.y, (3 + 26 * t) * q.k, (1 + 7.5 * t) * q.k, -0.12, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    // Outflow from the downspouts: a glossy sheet, with slow ripples drifting along it
+    for (const o of OUTLETS) {
+      if (o.on < 0.02) continue;
+      const g = ctx.createLinearGradient(o.x, 0, o.x + o.dx * o.reach, 0);
+      g.addColorStop(0, `rgba(222,234,243,${0.48 * o.on})`); g.addColorStop(0.12, `rgba(208,222,233,${0.36 * o.on})`);
+      g.addColorStop(0.6, `rgba(196,212,225,${0.2 * o.on})`); g.addColorStop(1, 'rgba(190,208,222,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(...pour(o, -3 * o.k, -1));
+      const N = 14, sway = (i, n) => 1 + 0.09 * Math.sin(clock * 1.7 - i * 0.9 + n) + 0.05 * Math.sin(clock * 3.1 - i * 1.7 + n * 2);
+      for (let i = 0; i <= N; i++) ctx.lineTo(...pour(o, o.reach * i / N, -sway(i, 0)));
+      for (let i = N; i >= 0; i--) ctx.lineTo(...pour(o, o.reach * i / N, sway(i, 4)));
+      ctx.closePath(); ctx.fill();
+    }
+    for (const q of flow) {
+      const t = q.life / q.max, len = 13 * q.o.k * (0.6 + t), fade = Math.min(1, t * 6) * (1 - t);
+      ctx.strokeStyle = `rgba(238,245,250,${q.a * fade * q.o.on})`; ctx.lineWidth = q.r;
+      ctx.beginPath(); ctx.moveTo(...pour(q.o, q.d, q.u));
+      ctx.quadraticCurveTo(...pour(q.o, q.d + len / 2, q.u + 0.05 * Math.sin(clock * 3 + q.u * 9)), ...pour(q.o, q.d + len, q.u)); ctx.stroke();
+    }
+
+    // Unbroken threads just below the roof edge, then separate drops
+    for (const q of sites) {
+      if (q.x < edge || q.x > w + 20) continue;
+      const pulse = 0.5 + 0.5 * Math.sin(clock * (5 + q.rate * 0.4) + q.ph) * Math.sin(clock * 2.3 + q.ph * 3);
+      const y = at(EAVE, q.x), len = (q.heavy ? 330 : 120) * q.k * (0.45 + 0.55 * pulse);
+      const a = (q.heavy ? 0.5 : 0.28) * (0.35 + 0.65 * pulse);
+      const gr = ctx.createLinearGradient(0, y, 0, y + len);
+      gr.addColorStop(0, `rgba(222,233,241,${a})`); gr.addColorStop(1, 'rgba(222,233,241,0)');
+      ctx.strokeStyle = gr; ctx.lineWidth = (q.heavy ? 2.8 : 1.5) * Math.max(0.55, q.k);
+      ctx.beginPath(); ctx.moveTo(q.x, y); ctx.lineTo(q.x + Math.sin(clock * 3 + q.ph) * 2 * q.k, y + len); ctx.stroke();
+    }
+    for (const f of falls) {
+      ctx.strokeStyle = f.tone; ctx.lineWidth = f.r;
+      ctx.beginPath(); ctx.moveTo(f.x, f.y); ctx.lineTo(f.x, f.y - Math.min(80 * f.k, f.vy * f.blur)); ctx.stroke();
+    }
+    for (const q of mist) {
+      const t = q.life / q.max, r = (26 + 70 * t) * q.k;
+      ctx.globalAlpha = 0.085 * Math.sin(Math.PI * t);
+      ctx.drawImage(sprite, q.x - r, q.y - r * 0.6, r * 2, r * 1.2);
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(224,235,243,.6)';
+    for (const q of flecks) ctx.fillRect(q.x, q.y, q.r, q.r);
+
+    // Rain, back to front
+    [[0, 0.13, 1, 0.017], [1, 0.2, 1.5, 0.022], [2, 0.1, 3.4, 0.045]].forEach(([z, a, lw, exp]) => {
+      ctx.strokeStyle = `rgba(214,226,236,${a})`; ctx.lineWidth = lw;
+      ctx.beginPath();
+      for (const d of rain) if (d.z === z) { const l = d.v * exp; ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + l * 0.07, d.y - l); }
+      ctx.stroke();
     });
-
-    // puddles at the drip line
-    if (puddle > 0.01) {
-      ctx.fillStyle = WATER + (0.45 * puddle + 0.1) + ')';
-      const pw = (0.8 + puddle * 4) * u;
-      [[g.eL, -1], [g.eR, 1]].forEach(([x, s]) => {
-        ctx.beginPath(); ctx.ellipse(x - s * pw * 0.1, g.ground + 0.15 * u, pw, (0.12 + puddle * 0.18) * u, 0, 0, Math.PI * 2); ctx.fill();
-      });
-    }
-
-    if (gt > 0.01) { drawGutterSystem(-1, gt); drawGutterSystem(1, gt); }
-
-    // rain
-    ctx.strokeStyle = WATER + '.5)'; ctx.lineWidth = 1;
-    ctx.beginPath();
-    for (const d of drops) { ctx.moveTo(d.x, d.y); ctx.lineTo(d.x + d.len * 0.06, d.y - d.len); }
-    ctx.stroke();
-    // water sheeting down the roof edge
-    ctx.fillStyle = WATER + '.85)';
-    const rs = Math.max(1.5, 0.12 * u);
-    for (const r of runs) ctx.fillRect(r.x - rs / 2, roofY(r.x) - rs, rs, rs);
-    // pouring off the eave / out of the downspout
-    ctx.strokeStyle = WATER + '.8)'; ctx.lineWidth = Math.max(1.2, 0.1 * u);
-    ctx.beginPath();
-    for (const f of falls.concat(outs)) { ctx.moveTo(f.x, f.y); ctx.lineTo(f.x - f.vx * 0.02, f.y - Math.min(0.9 * u, f.vy * 0.02)); }
-    ctx.stroke();
-    ctx.fillStyle = WATER + '.7)';
-    for (const s of splashes) ctx.fillRect(s.x, s.y, 1.6, 1.6);
   };
 
   const prewarm = (secs) => { for (let t = 0; t < secs; t += 1 / 60) step(1 / 60); };
@@ -352,26 +296,35 @@
   let running = false, last = 0, visible = false;
   const frame = (t) => {
     if (!running) return;
-    const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
+    const dt = Math.min(0.05, Math.max(0, (t - last) / 1000));
     last = t;
     step(dt); draw();
     requestAnimationFrame(frame);
   };
-  const play = () => { if (reduce || running || !visible) return; running = true; last = performance.now(); requestAnimationFrame(frame); };
+  const play = () => { if (reduce || running || !visible || !ready) return; running = true; last = performance.now(); requestAnimationFrame(frame); };
   const stop = () => { running = false; };
 
+  const settle = () => { wipe = mode === 'gutters' ? 1 : 0; puddle = 1 - wipe; prewarm(1.2); draw(); };
   const setMode = (m) => {
     mode = m;
     buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === m)));
     if (status) status.textContent = STATUS[m];
-    if (reduce) { gt = m === 'gutters' ? 1 : 0; puddle = m === 'gutters' ? 0 : 0.8; prewarm(2); draw(); }
+    if (reduce && ready) settle();
   };
   buttons.forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
 
+  // Plates load only as the section approaches.
+  const load = () => Promise.all(['gutters', 'none', 'puddles'].map((n) => {
+    const im = new Image();
+    im.src = `img/rain-${n}.webp`;
+    source[n] = im;
+    return im.decode();
+  })).then(() => { ready = true; resize(); settle(); play(); }).catch(() => {});
+  const near = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { near.disconnect(); load(); } }, { rootMargin: '900px 0px' });
+  near.observe(canvas);
+
   resize();
-  prewarm(1.5);
-  draw();
-  new ResizeObserver(() => { resize(); prewarm(1.5); draw(); }).observe(canvas);
+  new ResizeObserver(() => { resize(); draw(); }).observe(canvas);
   new IntersectionObserver((es) => es.forEach((e) => { visible = e.isIntersecting; visible ? play() : stop(); }), { threshold: 0.05 }).observe(canvas);
   setMode('gutters');
 })();

@@ -225,17 +225,18 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
 
 /* rain test */
 .raintest{position:relative;margin-top:40px;border:1px solid var(--ink-3);border-radius:2px;overflow:hidden;background:#121316}
-.raintest canvas{display:block;width:100%;aspect-ratio:16/7}
-.rt-ui{position:absolute;left:16px;right:16px;bottom:14px;display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
+.raintest canvas{display:block;width:100%;aspect-ratio:19/10}
+.rt-ui{padding:14px 16px;background:#161616;border-top:1px solid var(--ink-3);display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center}
 .rt-toggle{display:inline-flex;background:rgba(17,17,17,.85);border:1px solid #3a3a3a;border-radius:999px;padding:4px}
 .rt-toggle button{font:700 .9375rem/1 var(--body);color:var(--bone);background:none;border:0;border-radius:999px;min-height:40px;padding:0 18px;cursor:pointer}
 .rt-toggle button[aria-pressed="true"]{background:var(--copper-lt);color:var(--ink)}
 .rt-toggle button:hover[aria-pressed="false"]{background:var(--ink-3)}
-.rt-status{font-size:.875rem;color:#d9d3c8;max-width:52ch;background:rgba(17,17,17,.7);padding:6px 10px;border-radius:2px}
+.rt-status{font-size:.875rem;color:#d9d3c8;max-width:52ch}
+.rt-note{font-size:.8125rem;color:var(--steel);margin-left:auto}
 @media (max-width:700px){
-  .raintest canvas{aspect-ratio:4/3.4}
-  .rt-ui{position:static;padding:14px;background:#161616;border-top:1px solid var(--ink-3)}
-  .rt-status{background:none;padding:0}
+  .raintest canvas{aspect-ratio:1/1}
+  .rt-ui{padding:14px}
+  .rt-note{margin-left:0}
 }
 
 /* drip on the copper buttons */
@@ -452,6 +453,7 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
             <button type="button" data-mode="gutters" aria-pressed="true">El Patron gutters</button>
           </div>
           <p class="rt-status" aria-live="polite"></p>
+          <p class="rt-note">Real El Patron job. Rain and no-gutter view simulated.</p>
         </div>
       </div>
       <div class="ba">
