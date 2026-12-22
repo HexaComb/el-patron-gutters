@@ -86,7 +86,7 @@
 
   const source = {}, plates = {};      // decoded images, and copies pre-scaled to the canvas
   let ready = false, view = { s: 1, x: 0, y: 0, w: PW, h: PH };
-  let mode = 'gutters', wipe = 1, puddle = 0, clock = 0;
+  let mode = 'none', wipe = 0, puddle = 0, clock = 0;
   let rain = [], falls = [], flecks = [], rings = [], mist = [], flow = [], glints = [];
   const owed = {};
 
@@ -326,5 +326,5 @@
   resize();
   new ResizeObserver(() => { resize(); draw(); }).observe(canvas);
   new IntersectionObserver((es) => es.forEach((e) => { visible = e.isIntersecting; visible ? play() : stop(); }), { threshold: 0.05 }).observe(canvas);
-  setMode('gutters');
+  setMode('none');
 })();
