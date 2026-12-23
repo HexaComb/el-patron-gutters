@@ -10,50 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Big+Shoulders+Display:wght@600;800;900&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="video/poster-wide.jpg" fetchpriority="high" media="(min-width: 861px)">
 <link rel="preload" as="image" href="video/poster-tall.jpg" fetchpriority="high" media="(max-width: 860px)">
+<link rel="stylesheet" href="/site.css">
 <style>
-:root{
-  --ink:#111111; --ink-2:#1b1b1b; --ink-3:#262626;
-  --bone:#F3EEE5; --bone-2:#E8E1D4;
-  --copper:#C46A2B; --copper-lt:#E08A45; --copper-dk:#9A4E1C;
-  --steel:#8A8F96; --steel-dk:#5B6067;
-  --display:"Big Shoulders Display", Impact, sans-serif;
-  --body:"Archivo", system-ui, sans-serif;
-  --wrap:min(1200px, 100% - 32px);
-  --header-h:72px;
-}
-*{box-sizing:border-box;margin:0}
-html{scroll-padding-top:calc(var(--header-h) + 16px);scroll-padding-bottom:96px;-webkit-text-size-adjust:100%}
-body{background:var(--ink);color:var(--bone);font:400 1.0625rem/1.6 var(--body);}
-img{display:block;max-width:100%;height:auto}
-a{color:inherit}
-.wrap{width:var(--wrap);margin-inline:auto}
-:focus-visible{outline:3px solid var(--copper-lt);outline-offset:3px;border-radius:2px}
-.light :focus-visible{outline-color:var(--copper-dk)}
-.skip{position:absolute;left:16px;top:-60px;background:var(--copper-lt);color:var(--ink);padding:12px 16px;font-weight:700;z-index:100;text-decoration:none}
-.skip:focus{top:12px}
-h1,h2,h3{font-family:var(--display);font-weight:800;line-height:.95;letter-spacing:.005em;text-transform:uppercase}
-h2{font-size:clamp(2.4rem,5vw,4rem)}
-.btn{display:inline-flex;align-items:center;gap:.6em;min-height:48px;padding:0 24px;font:700 1rem/1 var(--body);text-decoration:none;border-radius:2px;border:2px solid transparent;transition:background .15s, color .15s}
-.btn-primary{background:var(--copper-lt);color:var(--ink)}
-.btn-primary:hover{background:var(--bone)}
-.btn-ghost{border-color:var(--bone);color:var(--bone)}
-.btn-ghost:hover{background:var(--bone);color:var(--ink)}
-.light .btn-ghost{border-color:var(--ink);color:var(--ink)}
-.light .btn-ghost:hover{background:var(--ink);color:var(--bone)}
-
-/* header */
-header.site{position:sticky;top:0;z-index:50;background:var(--ink);border-bottom:1px solid var(--ink-3)}
-header.site .wrap{display:flex;align-items:center;gap:24px;height:var(--header-h)}
-.logo{display:block;width:132px;flex:none}
-.logo img{mix-blend-mode:screen;width:100%;aspect-ratio:2.6;object-fit:cover;object-position:center 52%}
-nav.main{margin-left:auto;display:flex;align-items:center;gap:28px}
-nav.main ul{display:flex;gap:24px;list-style:none;padding:0}
-nav.main ul a{text-decoration:none;font-weight:600;padding:12px 0}
-nav.main ul a:hover{color:var(--copper-lt)}
-.tel{font-weight:700;text-decoration:none;white-space:nowrap}
-.tel:hover{color:var(--copper-lt)}
-@media (max-width:860px){ nav.main ul,.tel-desktop{display:none} }
-
 /* hero */
 .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--ink-3);min-height:min(92vh,880px);display:flex;align-items:center;isolation:isolate}
 .hero-media{position:absolute;inset:0;z-index:-2;background:var(--ink) url(video/poster-wide.jpg) center/cover no-repeat}
@@ -174,46 +132,7 @@ nav.main ul a:hover{color:var(--copper-lt)}
 .strip img:nth-child(1){grid-column:span 2;grid-row:span 2;aspect-ratio:auto;height:100%}
 @media (max-width:860px){.strip{grid-template-columns:repeat(2,1fr)}.strip img:nth-child(1){grid-column:span 2;grid-row:auto;aspect-ratio:4/3}}
 
-/* cta */
-.cta{background:var(--copper-lt);color:var(--ink);padding-block:80px}
-.cta .wrap{display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap}
-.cta h2{max-width:16ch}
-.cta .btn-dark{background:var(--ink);color:var(--bone)}
-.cta .btn-dark:hover{background:var(--ink-3)}
-.cta .btn-line{border-color:var(--ink);color:var(--ink)}
-.cta .btn-line:hover{background:var(--ink);color:var(--bone)}
-.cta :focus-visible{outline-color:var(--ink)}
-.cta .ctas{display:flex;gap:12px;flex-wrap:wrap}
-
-/* footer */
-footer{padding-block:64px 120px;border-top:1px solid var(--ink-3);color:var(--steel);font-size:.9375rem}
-footer .grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px}
-footer .logo{width:170px;margin-bottom:16px}
-footer h2{font-size:1.1rem;color:var(--bone);margin-bottom:12px;letter-spacing:.08em}
-footer ul{list-style:none;padding:0;display:grid;gap:8px}
-footer a{text-decoration:none}
-footer a:hover{color:var(--copper-lt)}
-footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.8125rem}
-@media (max-width:760px){footer .grid{grid-template-columns:1fr}}
-
-/* mobile action bar */
-.mbar{display:none}
-@media (max-width:860px){
-  .mbar{display:grid;grid-template-columns:1fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:60;border-top:1px solid var(--ink-3)}
-  .mbar a{min-height:60px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:700;text-decoration:none}
-  .mbar .call{background:var(--ink);color:var(--bone)}
-  .mbar .est{background:var(--copper-lt);color:var(--ink)}
-  .header-est{display:none}
-}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 /* ===== gutter personality ===== */
-/* scroll meter: the header's gutter fills as you read */
-.gmeter{position:absolute;left:0;right:0;top:100%;height:9px;background:linear-gradient(#3b3e43,#1c1d20);border-radius:0 0 7px 7px;box-shadow:inset 0 2px 0 rgba(224,138,69,.55),0 4px 10px rgba(0,0,0,.35);overflow:hidden;pointer-events:none}
-.gmeter-water{position:absolute;left:0;top:3px;bottom:2px;width:0;border-radius:0 6px 6px 0;background:linear-gradient(90deg,rgba(130,180,210,.55),rgba(170,210,230,.9) 40%,rgba(130,180,210,.6) 70%,rgba(190,220,236,.95));background-size:160px 100%;animation:flow 1.6s linear infinite}
-.gmeter-water.full{border-radius:0}
-@keyframes flow{to{background-position:160px 0}}
-
 /* hidden hangers scene: looking down into the gutter */
 .hang-wrap{margin-bottom:36px}
 .hang{width:100%;height:auto;display:block;overflow:visible}
@@ -252,17 +171,6 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
   .rt-note{margin-left:0}
 }
 
-/* drip on the copper buttons */
-.btn-primary{position:relative}
-.btn-primary::after{content:"";position:absolute;left:50%;top:100%;width:9px;height:11px;margin:-5px 0 0 -4.5px;background:var(--copper-lt);border-radius:50% 50% 50% 50%/38% 38% 62% 62%;transform:scale(0);opacity:0;pointer-events:none}
-@media (hover:hover) and (prefers-reduced-motion:no-preference){
-  .btn-primary:hover::after{animation:btn-drip 1.15s cubic-bezier(.6,0,.8,.4) .08s 1 forwards}
-}
-@keyframes btn-drip{0%{transform:scale(0);opacity:1}40%{transform:translateY(2px) scale(1,1.15);opacity:1}55%{transform:translateY(4px) scale(.95,1.25);opacity:1}100%{transform:translateY(64px) scale(.85,1.2);opacity:0}}
-
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{animation:none!important}
-}
 </style>
 </head>
 <body>
@@ -270,7 +178,7 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
 
 <header class="site">
   <div class="wrap">
-    <a class="logo" href="#" aria-label="El Patron Gutters home"><img src="img/logo.jpg" alt="" width="913" height="913"></a>
+    <a class="logo" href="/" aria-label="El Patron Gutters home"><img src="/img/logo.jpg" alt="" width="913" height="913"></a>
     <nav class="main" aria-label="Main">
       <ul>
         <li><a href="#services">Services</a></li>
@@ -280,10 +188,46 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
       </ul>
       <a class="tel tel-desktop" href="tel:+15555550100">(555) 555-0100</a>
       <a class="btn btn-primary header-est" href="#contact">Free Estimate</a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-drawer" aria-label="Open menu">
+        <span class="bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="nav-toggle-label">Menu</span>
+      </button>
     </nav>
   </div>
   <div class="gmeter" aria-hidden="true"><div class="gmeter-water"></div></div>
 </header>
+
+<div class="drawer-backdrop" aria-hidden="true"></div>
+<nav id="nav-drawer" class="drawer" aria-label="Site navigation" hidden>
+  <div class="drawer-head">
+    <a class="logo" href="/" aria-label="El Patron Gutters home"><img src="/img/logo.jpg" alt="" width="913" height="913"></a>
+    <button class="drawer-close" type="button" aria-label="Close menu">&times;</button>
+  </div>
+  <div class="drawer-group">
+    <p class="drawer-label">Services</p>
+    <ul class="drawer-links">
+      <li><a href="/services/gutter-installs/">Gutter Installs<span>5&quot; &amp; 6&quot; K-style, Euro box &amp; Half-round</span></a></li>
+      <li><a href="/services/downspouts/">Downspouts<span>2&times;3 &amp; 3&times;4 corrugated, smooth &amp; round</span></a></li>
+      <li><a href="/services/leaf-guards/">Leaf Guards<span>Shur Flo, Ultra Flow &amp; LeafBlaster Pro</span></a></li>
+      <li><a href="/services/fascia/">Fascia Repair &amp; Replacement<span>Repaired, replaced &amp; painted before hanging</span></a></li>
+      <li><a href="/services/underground-drains/">Underground Drain Systems<span>3&quot; corrugated ADS &amp; 3&quot; PVC drain pipe</span></a></li>
+    </ul>
+  </div>
+  <div class="drawer-group">
+    <p class="drawer-label">Explore</p>
+    <ul class="drawer-links">
+      <li><a href="/" aria-current="page">Home</a></li>
+      <li><a href="#details">Our Standard</a></li>
+      <li><a href="#reviews">Reviews</a></li>
+      <li><a href="#contact">Free Estimate</a></li>
+    </ul>
+  </div>
+  <div class="drawer-foot">
+    <a class="btn btn-primary" href="#contact">Get a Free Estimate</a>
+    <a class="btn btn-ghost" href="tel:+15555550100">Call (555) 555-0100</a>
+    <p class="drawer-meta">Fresno · Clovis · Central Valley &amp; Central Coast<br>Licensed · CSLB #000000</p>
+  </div>
+</nav>
 
 <main id="main">
   <section class="hero" aria-labelledby="hero-h">
@@ -347,7 +291,7 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
         <a class="btn btn-ghost" href="#contact">Get a free estimate</a>
       </div>
       <div class="cards">
-        <a class="card wide" href="#contact">
+        <a class="card wide" href="/services/gutter-installs/">
           <img src="img/jobs/svc-seamless.webp" width="800" height="534" loading="lazy" alt="Long blue seamless gutter resting on stands, fresh off the machine">
           <h3>Gutter Installs</h3>
           <p>New construction and existing homes, run on site for a clean, color-matched fit across your roofline.</p>
@@ -356,9 +300,9 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
             <li>5&quot; &amp; 6&quot; Euro box</li>
             <li>Half-round</li>
           </ul>
-          <span class="go">New construction &amp; existing →</span>
+          <span class="go">Explore gutter installs →</span>
         </a>
-        <a class="card wide" href="#contact">
+        <a class="card wide" href="/services/downspouts/">
           <img src="img/jobs/svc-downspouts.webp" width="800" height="534" loading="lazy" alt="White gutter and downspout on the corner of a green stucco home">
           <h3>Downspouts</h3>
           <p>Clean bends and secure fastening sized to move heavy rain off your roof and away from your foundation.</p>
@@ -368,9 +312,9 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
             <li>2&times;3 smooth</li>
             <li>2&times;3 round</li>
           </ul>
-          <span class="go">Downspout options →</span>
+          <span class="go">Explore downspouts →</span>
         </a>
-        <a class="card" href="#contact">
+        <a class="card" href="/services/leaf-guards/">
           <img src="img/jobs/svc-guards.webp" width="800" height="534" loading="lazy" alt="Hands fitting a ridged guard onto the top of a blue K-style gutter">
           <h3>Leaf Guards</h3>
           <p>Three proven guard options so rainwater flows through and leaves stay out.</p>
@@ -379,9 +323,9 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
             <li>Ultra Flow</li>
             <li>LeafBlaster Pro</li>
           </ul>
-          <span class="go">Leaf guard options →</span>
+          <span class="go">Compare leaf guards →</span>
         </a>
-        <a class="card" href="#contact">
+        <a class="card" href="/services/fascia/">
           <img src="img/jobs/svc-fascia.webp" width="800" height="534" loading="lazy" alt="Javier brushing primer onto a bare patch of fascia board">
           <h3>Fascia Repair &amp; Replacement</h3>
           <p>Rotted or worn fascia repaired, replaced, and painted before the new gutters go up.</p>
@@ -389,9 +333,9 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
             <li>Fascia repair</li>
             <li>Full replacement</li>
           </ul>
-          <span class="go">Fascia work →</span>
+          <span class="go">Explore fascia work →</span>
         </a>
-        <a class="card" href="#contact">
+        <a class="card" href="/services/underground-drains/">
           <img src="img/07.jpg" width="1050" height="1400" loading="lazy" style="object-position:center 68%" alt="Black downspout connected cleanly to a ground-level drain line beside a brick foundation and lawn">
           <h3>Underground Drain Systems</h3>
           <p>Buried drain lines tied to your downspouts to move runoff away from your foundation.</p>
@@ -399,7 +343,7 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
             <li>3&quot; corrugated ADS pipe</li>
             <li>3&quot; PVC drain pipe</li>
           </ul>
-          <span class="go">Underground drainage →</span>
+          <span class="go">Explore underground drains →</span>
         </a>
       </div>
     </div>
@@ -616,8 +560,18 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
   <div class="wrap">
     <div class="grid">
       <div>
-        <a class="logo" href="#" aria-label="El Patron Gutters home"><img src="img/logo.jpg" alt="" width="913" height="913"></a>
+        <a class="logo" href="/" aria-label="El Patron Gutters home"><img src="/img/logo.jpg" alt="" width="913" height="913"></a>
         <p>Gutters, downspouts, leaf guards, fascia &amp; underground drains.<br>Quality you can trust.</p>
+      </div>
+      <div>
+        <h2>Services</h2>
+        <ul>
+          <li><a href="/services/gutter-installs/">Gutter Installs</a></li>
+          <li><a href="/services/downspouts/">Downspouts</a></li>
+          <li><a href="/services/leaf-guards/">Leaf Guards</a></li>
+          <li><a href="/services/fascia/">Fascia Repair &amp; Replacement</a></li>
+          <li><a href="/services/underground-drains/">Underground Drain Systems</a></li>
+        </ul>
       </div>
       <div>
         <h2>Contact</h2>
@@ -662,6 +616,7 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
   }, { threshold: 0.25 }).observe(v);
 })();
 </script>
+<script src="/site.js" defer></script>
 <script src="gutter-fx.js" defer></script>
 </body>
 </html>
