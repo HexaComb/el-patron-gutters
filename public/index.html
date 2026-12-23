@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>El Patron Gutters — Homepage Concept</title>
-<meta name="description" content="Homepage concept A for El Patron Gutters: seamless gutters for the Central Valley and Central Coast.">
+<meta name="description" content="El Patron Gutters: custom gutter installs, downspouts, leaf guards, fascia repair and replacement, and underground drain systems for the Central Valley and Central Coast.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Big+Shoulders+Display:wght@600;800;900&display=swap" rel="stylesheet">
@@ -95,16 +95,21 @@ nav.main ul a:hover{color:var(--copper-lt)}
 .services{padding-block:96px}
 .sec-head{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap;margin-bottom:48px}
 .sec-head h2{max-width:16ch}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:var(--bone-2);border:2px solid var(--bone-2)}
-.card{background:var(--bone);padding:28px 26px 30px;display:flex;flex-direction:column;gap:10px;text-decoration:none;position:relative;min-height:220px}
+.cards{display:grid;grid-template-columns:repeat(6,1fr);gap:2px;background:var(--bone-2);border:2px solid var(--bone-2)}
+.card{grid-column:span 2;background:var(--bone);padding:28px 26px 30px;display:flex;flex-direction:column;gap:12px;text-decoration:none;position:relative;min-height:220px}
+.card.wide{grid-column:span 3}
 .card img{width:calc(100% + 52px);max-width:none;margin:-28px -26px 10px;aspect-ratio:3/2;object-fit:cover}
+.card.wide img{aspect-ratio:16/9}
 .card h3{font-size:1.9rem}
 .card p{color:var(--steel-dk);font-size:.975rem}
+.svc-opts{list-style:none;padding:0;margin:4px 0 6px;display:flex;flex-wrap:wrap;gap:6px}
+.svc-opts li{font-size:.8125rem;font-weight:600;line-height:1.2;color:var(--ink);background:var(--bone-2);padding:6px 10px;border-radius:2px;border-left:2px solid var(--copper-dk)}
+.card:hover .svc-opts li{background:var(--bone)}
 .card .go{font-weight:700;color:var(--copper-dk);font-size:.9375rem;margin-top:auto;padding-top:6px}
 .card:hover{background:#fff}
 .card:hover .go{text-decoration:underline}
-@media (max-width:960px){.cards{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:600px){.cards{grid-template-columns:1fr}.services{padding-block:64px}}
+@media (max-width:960px){.cards{grid-template-columns:repeat(2,1fr)}.card,.card.wide{grid-column:auto}.card:first-child{grid-column:span 2}.card.wide img{aspect-ratio:3/2}.card:first-child img{aspect-ratio:16/9}}
+@media (max-width:600px){.cards{grid-template-columns:1fr}.card:first-child{grid-column:auto}.card:first-child img{aspect-ratio:3/2}.services{padding-block:64px}}
 
 /* details: cut sheet */
 .details{padding-block:96px;background:var(--ink-2);border-block:1px solid var(--ink-3)}
@@ -285,7 +290,7 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
     <div class="wrap">
       <div>
         <h1 id="hero-h">Your rain has a new <em>boss.</em></h1>
-        <p class="lede">Custom seamless gutters, downspouts, and gutter guards that send every drop where it belongs: off your roof and away from your home.</p>
+        <p class="lede">Custom gutters, downspouts, leaf guards, fascia work, and underground drains that send every drop where it belongs: off your roof and away from your home.</p>
         <div class="ctas">
           <a class="btn btn-primary" href="#contact">Get a Free Estimate</a>
           <a class="btn btn-ghost" href="tel:+15555550100">Call (555) 555-0100</a>
@@ -339,15 +344,63 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
     <div class="wrap">
       <div class="sec-head">
         <div><h2 id="svc-h">Everything that keeps water off your home</h2></div>
-        <a class="btn btn-ghost" href="#">All services</a>
+        <a class="btn btn-ghost" href="#contact">Get a free estimate</a>
       </div>
       <div class="cards">
-        <a class="card" href="#"><img src="img/jobs/svc-seamless.webp" width="800" height="534" loading="lazy" alt="Long blue seamless gutter resting on stands, fresh off the machine"><h3>Seamless Gutters</h3><p>5" and 6" K-style, run from coil on site for an exact fit. Your color, your trim.</p><span class="go">Seamless installation →</span></a>
-        <a class="card" href="#"><img src="img/jobs/svc-replacement.webp" width="800" height="534" loading="lazy" alt="Old gutters full of leaves, taken down and laid on a driveway"><h3>Gutter Replacement</h3><p>Out with the old (even 40-year-old systems) and in with a clean, sealed, properly pitched run.</p><span class="go">Gutter replacement →</span></a>
-        <a class="card" href="#"><img src="img/jobs/svc-guards.webp" width="800" height="534" loading="lazy" alt="Hands fitting a ridged guard onto the top of a blue K-style gutter"><h3>Gutter Guards</h3><p>Screens and guards so the water goes where it should and the leaves stay out.</p><span class="go">Gutter guards →</span></a>
-        <a class="card" href="#"><img src="img/jobs/svc-downspouts.webp" width="800" height="534" loading="lazy" alt="White gutter and downspout on the corner of a green stucco home"><h3>Downspouts</h3><p>Clean bends and secure fastening that carry rainwater away from your foundation.</p><span class="go">Downspouts &amp; drainage →</span></a>
-        <a class="card" href="#"><img src="img/jobs/svc-fascia.webp" width="800" height="534" loading="lazy" alt="Javier brushing primer onto a bare patch of fascia board"><h3>Fascia Repair</h3><p>Rotted fascia replaced or refurbished and painted before the new gutters go up.</p><span class="go">Fascia repair →</span></a>
-        <a class="card" href="#"><img src="img/jobs/svc-repairs.webp" width="800" height="534" loading="lazy" alt="Javier sealing the end of a blue gutter with a caulking gun"><h3>Leaks &amp; Repairs</h3><p>Overflowing, sagging, or leaking at the corners? We'll find out why and fix it.</p><span class="go">Gutter repair →</span></a>
+        <a class="card wide" href="#contact">
+          <img src="img/jobs/svc-seamless.webp" width="800" height="534" loading="lazy" alt="Long blue seamless gutter resting on stands, fresh off the machine">
+          <h3>Gutter Installs</h3>
+          <p>New construction and existing homes, run on site for a clean, color-matched fit across your roofline.</p>
+          <ul class="svc-opts" aria-label="Gutter profiles and sizes">
+            <li>5&quot; &amp; 6&quot; K-style</li>
+            <li>5&quot; &amp; 6&quot; Euro box</li>
+            <li>Half-round</li>
+          </ul>
+          <span class="go">New construction &amp; existing →</span>
+        </a>
+        <a class="card wide" href="#contact">
+          <img src="img/jobs/svc-downspouts.webp" width="800" height="534" loading="lazy" alt="White gutter and downspout on the corner of a green stucco home">
+          <h3>Downspouts</h3>
+          <p>Clean bends and secure fastening sized to move heavy rain off your roof and away from your foundation.</p>
+          <ul class="svc-opts" aria-label="Downspout styles and sizes">
+            <li>2&times;3 corrugated</li>
+            <li>3&times;4 corrugated</li>
+            <li>2&times;3 smooth</li>
+            <li>2&times;3 round</li>
+          </ul>
+          <span class="go">Downspout options →</span>
+        </a>
+        <a class="card" href="#contact">
+          <img src="img/jobs/svc-guards.webp" width="800" height="534" loading="lazy" alt="Hands fitting a ridged guard onto the top of a blue K-style gutter">
+          <h3>Leaf Guards</h3>
+          <p>Three proven guard options so rainwater flows through and leaves stay out.</p>
+          <ul class="svc-opts" aria-label="Leaf guard options">
+            <li>Shur Flo</li>
+            <li>Ultra Flow</li>
+            <li>LeafBlaster Pro</li>
+          </ul>
+          <span class="go">Leaf guard options →</span>
+        </a>
+        <a class="card" href="#contact">
+          <img src="img/jobs/svc-fascia.webp" width="800" height="534" loading="lazy" alt="Javier brushing primer onto a bare patch of fascia board">
+          <h3>Fascia Repair &amp; Replacement</h3>
+          <p>Rotted or worn fascia repaired, replaced, and painted before the new gutters go up.</p>
+          <ul class="svc-opts" aria-label="Fascia services">
+            <li>Fascia repair</li>
+            <li>Full replacement</li>
+          </ul>
+          <span class="go">Fascia work →</span>
+        </a>
+        <a class="card" href="#contact">
+          <img src="img/07.jpg" width="1050" height="1400" loading="lazy" style="object-position:center 68%" alt="Black downspout connected cleanly to a ground-level drain line beside a brick foundation and lawn">
+          <h3>Underground Drain Systems</h3>
+          <p>Buried drain lines tied to your downspouts to move runoff away from your foundation.</p>
+          <ul class="svc-opts" aria-label="Underground drain pipe options">
+            <li>3&quot; corrugated ADS pipe</li>
+            <li>3&quot; PVC drain pipe</li>
+          </ul>
+          <span class="go">Underground drainage →</span>
+        </a>
       </div>
     </div>
   </section>
@@ -564,7 +617,7 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
     <div class="grid">
       <div>
         <a class="logo" href="#" aria-label="El Patron Gutters home"><img src="img/logo.jpg" alt="" width="913" height="913"></a>
-        <p>Seamless gutter installation &amp; repair.<br>Quality you can trust.</p>
+        <p>Gutters, downspouts, leaf guards, fascia &amp; underground drains.<br>Quality you can trust.</p>
       </div>
       <div>
         <h2>Contact</h2>

@@ -9,12 +9,11 @@ type AppEnv = Env & Secrets;
 
 const MAX_FIELD = 2000;
 const SERVICES = new Set([
-  "seamless-gutters",
-  "gutter-replacement",
-  "gutter-guards",
+  "gutter-installs",
   "downspouts",
+  "leaf-guards",
   "fascia",
-  "repairs",
+  "underground-drains",
 ]);
 
 export default {
