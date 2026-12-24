@@ -183,6 +183,31 @@
   .rt-note{margin-left:0}
 }
 
+/* why gutters & guards */
+.why{padding-block:96px;background:var(--ink-2);border-block:1px solid var(--ink-3)}
+.why .sec-head{margin-bottom:44px}
+.why .sec-head h2{max-width:24ch}
+.why .sec-head p{color:#cfc9be;max-width:54ch;margin-top:14px}
+.why-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:stretch}
+.why-panel{background:var(--ink);border:1px solid var(--ink-3);border-top:3px solid var(--copper);border-radius:2px;padding:32px 30px;display:flex;flex-direction:column}
+.why-panel.guards{border-top-color:var(--copper-lt)}
+.why-kicker{font:800 .9375rem/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--copper-lt);margin-bottom:10px}
+.why-panel h3{font-size:clamp(1.9rem,3vw,2.5rem);margin-bottom:12px}
+.why-intro{color:#cfc9be;font-size:.975rem;max-width:48ch;margin-bottom:24px}
+.why-list{list-style:none;padding:0;border-top:1px dashed #3a3a3a;margin-bottom:24px}
+.why-list li{padding:16px 0 16px 22px;border-bottom:1px dashed #3a3a3a;position:relative}
+.why-list li::before{content:"";position:absolute;left:0;top:24px;width:9px;height:9px;background:var(--copper);transform:rotate(45deg)}
+.why-panel.guards .why-list li::before{background:var(--copper-lt)}
+.why-list strong{display:block;font-family:var(--display);font-size:1.35rem;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:var(--bone);line-height:1.05;margin-bottom:4px}
+.why-list p{color:#cfc9be;font-size:.95rem}
+.why-link{margin-top:auto;display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.95rem;color:var(--copper-lt);text-decoration:none}
+.why-link:hover{text-decoration:underline;color:var(--bone)}
+@media (max-width:860px){
+  .why{padding-block:64px}
+  .why-grid{grid-template-columns:1fr;gap:20px}
+  .why-panel{padding:24px 20px}
+}
+
 </style>
 </head>
 <body>
@@ -230,6 +255,7 @@
     <ul class="drawer-links">
       <li><a href="/" aria-current="page">Home</a></li>
       <li><a href="#details">Our Standard</a></li>
+      <li><a href="#why-gutters">Why Gutters &amp; Guards</a></li>
       <li><a href="#reviews">Reviews</a></li>
       <li><a href="#contact">Free Estimate</a></li>
     </ul>
@@ -500,6 +526,69 @@
           <span class="tag">After</span>
           <img src="img/jobs/ba-eave-after.webp" width="900" height="1126" loading="lazy" alt="The same roof edge with a new seamless gutter and a clean mitered corner">
         </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="why" id="why-gutters" aria-labelledby="why-h">
+    <div class="wrap">
+      <div class="sec-head">
+        <div>
+          <h2 id="why-h">Why gutters are essential — and why guards complete the system</h2>
+          <p>Gutters control thousands of gallons of roof runoff every rainy season. Leaf guards make sure leaves and debris never stop the system from doing its job.</p>
+        </div>
+        <a class="btn btn-primary" href="#contact">Get a free estimate</a>
+      </div>
+      <div class="why-grid">
+        <article class="why-panel">
+          <p class="why-kicker">01 · The Foundation</p>
+          <h3>Why gutters are essential</h3>
+          <p class="why-intro">Without gutters, every storm dumps a wall of water straight off your roofline onto the exact perimeter of your home.</p>
+          <ul class="why-list">
+            <li>
+              <strong>Protects your foundation</strong>
+              <p>Directs rainwater away from the house so runoff can't wash out soil, pool against the slab, or trigger settling and cracks.</p>
+            </li>
+            <li>
+              <strong>Saves fascia, soffits &amp; siding</strong>
+              <p>Keeps water from sheeting over bare wood eaves, preventing rotted fascia boards, peeling paint, and stucco staining.</p>
+            </li>
+            <li>
+              <strong>Stops yard flooding &amp; erosion</strong>
+              <p>Channels heavy rain cleanly into downspouts and drains instead of flooding walkways, mulch beds, and bare dirt.</p>
+            </li>
+            <li>
+              <strong>Prevents moisture &amp; mold intrusion</strong>
+              <p>Moves water away from doors, windows, garages, and crawlspaces before dampness can seep inside.</p>
+            </li>
+          </ul>
+          <a class="why-link" href="/services/gutter-installs/">Explore our gutter installs →</a>
+        </article>
+
+        <article class="why-panel guards">
+          <p class="why-kicker">02 · The Protection</p>
+          <h3>Why guards matter to the system</h3>
+          <p class="why-intro">A clogged gutter performs like no gutter at all. Quality leaf guards protect the flow, pitch, and lifespan of the entire system.</p>
+          <ul class="why-list">
+            <li>
+              <strong>Keeps water flowing through storms</strong>
+              <p>Blocks leaves, twigs, blossoms, and pine needles so troughs and downspouts stay open when heavy rain hits.</p>
+            </li>
+            <li>
+              <strong>Prevents heavy sag &amp; pulled hangers</strong>
+              <p>Wet, compacted debris adds serious weight that throws off gutter pitch, loosens fasteners, and strains your fascia.</p>
+            </li>
+            <li>
+              <strong>Stops overflow &amp; hidden fascia rot</strong>
+              <p>When debris dams up the trough, water backs up over the rear edge and rots the wood behind the gutter out of sight.</p>
+            </li>
+            <li>
+              <strong>Keeps pests out &amp; you off the ladder</strong>
+              <p>Stops birds, rodents, and standing-water mosquitoes while cutting out risky seasonal cleanouts.</p>
+            </li>
+          </ul>
+          <a class="why-link" href="/services/leaf-guards/">Compare Shur Flo, Ultra Flow &amp; LeafBlaster Pro →</a>
+        </article>
       </div>
     </div>
   </section>
