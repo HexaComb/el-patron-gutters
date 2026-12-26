@@ -229,6 +229,49 @@
   .why-panel{padding:24px 20px}
 }
 
+/* contact / free estimate form */
+.contact-sec .wrap{display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:48px;align-items:start}
+.contact-info h2{max-width:14ch}
+.contact-info .contact-lede{margin-top:16px;font-size:1.05rem;max-width:40ch;color:var(--ink)}
+.contact-info .ctas{margin-top:24px}
+.contact-meta{list-style:none;padding:20px 0 0;margin-top:28px;border-top:1px solid rgba(17,17,17,.22);display:grid;gap:8px;font-size:.9375rem;font-weight:600;color:var(--ink)}
+.contact-meta button{appearance:none;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-align:left}
+.contact-card{background:var(--ink);color:var(--bone);border:1px solid var(--ink-3);border-radius:2px;padding:32px 30px;box-shadow:0 18px 44px rgba(0,0,0,.22)}
+.contact-card :focus-visible{outline-color:var(--copper-lt)}
+.contact-card h3{font-size:clamp(1.75rem,3vw,2.2rem);margin-bottom:6px;color:var(--bone)}
+.contact-card .form-sub{font-size:.9375rem;color:#cfc9be;margin-bottom:22px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.field{display:grid;gap:6px;margin-bottom:14px}
+.field label,.field legend{font-size:.875rem;font-weight:700;color:var(--bone);padding:0}
+.field label .opt{font-weight:400;color:var(--steel)}
+.field input[type="text"],.field input[type="tel"],.field input[type="email"],.field textarea{width:100%;min-height:44px;padding:10px 12px;background:var(--ink-2);color:var(--bone);border:1px solid #3a3a3a;border-radius:2px;font:400 .975rem/1.4 var(--body);transition:border-color .15s}
+.field textarea{min-height:92px;resize:vertical}
+.field input:focus,.field textarea:focus{border-color:var(--copper-lt);outline:none}
+.field input[aria-invalid="true"],.field textarea[aria-invalid="true"]{border-color:#e86b5c}
+.field-err{font-size:.8125rem;color:#ff9b8f;min-height:0}
+.field-err:empty{display:none}
+fieldset.field{border:0;padding:0;margin:0 0 16px}
+.chip-group{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.chip{position:relative;display:inline-flex}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;min-height:38px;padding:6px 12px;background:var(--ink-2);border:1px solid #3a3a3a;border-radius:2px;font-size:.875rem;font-weight:600;color:#d9d3c8;transition:background .15s,border-color .15s,color .15s;cursor:pointer}
+.chip input:checked + span{background:var(--copper-lt);border-color:var(--copper-lt);color:var(--ink)}
+.chip input:focus-visible + span{outline:3px solid var(--copper-lt);outline-offset:2px}
+.hp-field{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.form-submit{width:100%;justify-content:center;margin-top:6px}
+.form-submit[disabled]{opacity:.7;cursor:wait}
+.form-status{margin-top:14px;padding:14px 16px;border-radius:2px;font-size:.9375rem;line-height:1.5}
+.form-status:empty{display:none}
+.form-status.ok{background:#182b1e;border:1px solid #3c7a50;color:#d6f5df}
+.form-status.err{background:#2d1816;border:1px solid #a8443a;color:#ffd5cf}
+@media (max-width:900px){
+  .contact-sec .wrap{grid-template-columns:1fr;gap:32px}
+}
+@media (max-width:560px){
+  .form-row{grid-template-columns:1fr;gap:0}
+  .contact-card{padding:24px 20px}
+}
+
 </style>
 </head>
 <body>
@@ -684,12 +727,84 @@
     </div>
   </section>
 
-  <section class="cta" id="contact" aria-labelledby="cta-h">
+  <section class="cta contact-sec" id="contact" aria-labelledby="cta-h">
     <div class="wrap">
-      <h2 id="cta-h">Ready for gutters that look like they belong on your home?</h2>
-      <div class="ctas">
-        <a class="btn btn-dark" href="#">Get a Free Estimate</a>
-        <a class="btn btn-line" href="tel:+15598409589">Call or text (559) 840-9589</a>
+      <div class="contact-info">
+        <h2 id="cta-h">Ready for gutters that look like they belong on your home?</h2>
+        <p class="contact-lede">Send over your details and Javier will follow up to schedule your free on-site estimate. Prefer to talk now? Call or text directly.</p>
+        <div class="ctas">
+          <a class="btn btn-dark" href="tel:+15598409589">Call or text (559) 840-9589</a>
+        </div>
+        <ul class="contact-meta">
+          <li>Fresno · Clovis · Central Valley &amp; Central Coast</li>
+          <li>Licensed · CSLB #1161479</li>
+          <li><button type="button" data-warranty-open>Backed by our 20-Year Workmanship Warranty</button></li>
+        </ul>
+      </div>
+
+      <div class="contact-card">
+        <h3>Get a Free Estimate</h3>
+        <p class="form-sub">Fill out the form below and it goes straight to Javier.</p>
+        <form id="estimate-form" action="/api/contact" method="post" novalidate>
+          <div class="hp-field" aria-hidden="true">
+            <label for="f-company">Company</label>
+            <input id="f-company" name="company" type="text" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="f-name">Name *</label>
+              <input id="f-name" name="name" type="text" required autocomplete="name" placeholder="Your full name">
+              <span class="field-err" data-error-for="name"></span>
+            </div>
+            <div class="field">
+              <label for="f-phone">Phone *</label>
+              <input id="f-phone" name="phone" type="tel" required autocomplete="tel" placeholder="(559) 555-1234">
+              <span class="field-err" data-error-for="phone"></span>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field">
+              <label for="f-location">Address or city *</label>
+              <input id="f-location" name="location" type="text" required autocomplete="street-address" placeholder="e.g. Fresno, Clovis, Paso Robles">
+              <span class="field-err" data-error-for="location"></span>
+            </div>
+            <div class="field">
+              <label for="f-email">Email <span class="opt">(optional)</span></label>
+              <input id="f-email" name="email" type="email" autocomplete="email" placeholder="you@example.com">
+              <span class="field-err" data-error-for="email"></span>
+            </div>
+          </div>
+
+          <fieldset class="field">
+            <legend>What can we help with? <span class="opt">(select all that apply)</span></legend>
+            <div class="chip-group">
+              <label class="chip"><input type="checkbox" name="services" value="gutter-installs"><span>Gutter Installs</span></label>
+              <label class="chip"><input type="checkbox" name="services" value="downspouts"><span>Downspouts</span></label>
+              <label class="chip"><input type="checkbox" name="services" value="leaf-guards"><span>Leaf Guards</span></label>
+              <label class="chip"><input type="checkbox" name="services" value="fascia"><span>Fascia Repair</span></label>
+              <label class="chip"><input type="checkbox" name="services" value="underground-drains"><span>Underground Drains</span></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="field">
+            <legend>Best way to reach you</legend>
+            <div class="chip-group">
+              <label class="chip"><input type="radio" name="preferred" value="Call" checked><span>Call</span></label>
+              <label class="chip"><input type="radio" name="preferred" value="Text"><span>Text</span></label>
+              <label class="chip"><input type="radio" name="preferred" value="Email"><span>Email</span></label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="f-message">Project details <span class="opt">(optional)</span></label>
+            <textarea id="f-message" name="message" placeholder="Tell us about your roofline, fascia, or drainage needs..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-primary form-submit">Request Free Estimate</button>
+          <div id="form-status" class="form-status" role="status" aria-live="polite"></div>
+        </form>
       </div>
     </div>
   </section>

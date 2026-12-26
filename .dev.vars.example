@@ -1,6 +1,6 @@
 # Copy to .dev.vars for local `npm run dev`. .dev.vars is gitignored.
-# Turnstile publishes test keys: this secret always passes verification.
-TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 RESEND_API_KEY=
-CONTACT_TO_EMAIL=
-CONTACT_FROM_EMAIL=
+CONTACT_TO_EMAIL=elpatrongutters@gmail.com
+CONTACT_FROM_EMAIL=El Patron Gutters <onboarding@resend.dev>
+# Optional: uncomment to enable Cloudflare Turnstile verification
+# TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA

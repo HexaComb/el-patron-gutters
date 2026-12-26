@@ -96,4 +96,77 @@
       if (e.target === wDialog) closeW();
     });
   }
+
+  /* ---------- 4. Free estimate contact form ---------- */
+  const form = document.getElementById('estimate-form');
+  if (form) {
+    const statusEl = document.getElementById('form-status');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const defaultLabel = submitBtn ? submitBtn.textContent : 'Request Free Estimate';
+
+    const clearErrors = () => {
+      form.querySelectorAll('[aria-invalid="true"]').forEach((el) => el.removeAttribute('aria-invalid'));
+      form.querySelectorAll('.field-err').forEach((el) => { el.textContent = ''; });
+    };
+
+    const setFieldError = (name, msg) => {
+      const input = form.querySelector(`[name="${name}"]`);
+      const err = form.querySelector(`[data-error-for="${name}"]`);
+      if (input) input.setAttribute('aria-invalid', 'true');
+      if (err) err.textContent = msg;
+    };
+
+    const setStatus = (type, text) => {
+      if (!statusEl) return;
+      statusEl.className = 'form-status ' + type;
+      statusEl.textContent = text;
+    };
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearErrors();
+      if (statusEl) { statusEl.className = 'form-status'; statusEl.textContent = ''; }
+
+      const fd = new FormData(form);
+      const name = String(fd.get('name') || '').trim();
+      const phone = String(fd.get('phone') || '').trim();
+      const location = String(fd.get('location') || '').trim();
+      const email = String(fd.get('email') || '').trim();
+
+      let invalid = false;
+      if (!name) { setFieldError('name', 'Enter your name.'); invalid = true; }
+      if (phone.replace(/\D/g, '').length < 10) { setFieldError('phone', 'Enter a 10-digit phone number.'); invalid = true; }
+      if (!location) { setFieldError('location', 'Enter your street address or city.'); invalid = true; }
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setFieldError('email', 'Enter a valid email or leave it blank.'); invalid = true; }
+      if (invalid) {
+        setStatus('err', 'Please fix the highlighted fields.');
+        const first = form.querySelector('[aria-invalid="true"]');
+        if (first && typeof first.focus === 'function') first.focus();
+        return;
+      }
+
+      if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending...'; }
+      try {
+        const res = await fetch('/api/contact', {
+          method: 'POST',
+          headers: { Accept: 'application/json' },
+          body: fd,
+        });
+        const data = await res.json().catch(() => ({ ok: false, error: 'Could not reach the server. Please call (559) 840-9589.' }));
+        if (res.ok && data.ok) {
+          form.reset();
+          setStatus('ok', 'Request sent! Javier will reach out soon to schedule your free estimate.');
+        } else {
+          if (data.errors && typeof data.errors === 'object') {
+            Object.entries(data.errors).forEach(([k, v]) => setFieldError(k, String(v)));
+          }
+          setStatus('err', data.error || 'Something went wrong. Please call (559) 840-9589.');
+        }
+      } catch {
+        setStatus('err', 'Could not send right now. Please call or text (559) 840-9589.');
+      } finally {
+        if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = defaultLabel; }
+      }
+    });
+  }
 })();

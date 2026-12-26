@@ -16,6 +16,14 @@ const SERVICES = new Set([
   "underground-drains",
 ]);
 
+const SERVICE_LABELS: Record<string, string> = {
+  "gutter-installs": "Gutter Installs",
+  "downspouts": "Downspouts",
+  "leaf-guards": "Leaf Guards",
+  "fascia": "Fascia Repair & Replacement",
+  "underground-drains": "Underground Drain Systems",
+};
+
 export default {
   async fetch(request, env): Promise<Response> {
     const url = new URL(request.url);
@@ -46,7 +54,7 @@ async function handleContact(request: Request, env: AppEnv, url: URL): Promise<R
     return json({ ok: false, error: "Forbidden" }, 403);
   }
 
-  if (!env.TURNSTILE_SECRET_KEY || !env.RESEND_API_KEY || !env.CONTACT_TO_EMAIL || !env.CONTACT_FROM_EMAIL) {
+  if (!env.RESEND_API_KEY || !env.CONTACT_TO_EMAIL || !env.CONTACT_FROM_EMAIL) {
     return json({ ok: false, error: "The contact form isn't set up yet. Please call (559) 840-9589." }, 503);
   }
 
@@ -60,9 +68,12 @@ async function handleContact(request: Request, env: AppEnv, url: URL): Promise<R
   // Honeypot: real visitors never see or fill the "company" field.
   if (str(fields.company)) return json({ ok: true });
 
-  const token = str(fields["cf-turnstile-response"]);
-  const human = await verifyTurnstile(token, env.TURNSTILE_SECRET_KEY, request.headers.get("CF-Connecting-IP"));
-  if (!human) return json({ ok: false, error: "Please complete the verification and try again." }, 400);
+  // Verify Turnstile automatically when TURNSTILE_SECRET_KEY is configured.
+  if (env.TURNSTILE_SECRET_KEY) {
+    const token = str(fields["cf-turnstile-response"]);
+    const human = await verifyTurnstile(token, env.TURNSTILE_SECRET_KEY, request.headers.get("CF-Connecting-IP"));
+    if (!human) return json({ ok: false, error: "Please complete the verification and try again." }, 400);
+  }
 
   const lead: Lead = {
     name: str(fields.name),
@@ -121,19 +132,32 @@ async function verifyTurnstile(token: string, secret: string, ip: string | null)
 }
 
 async function sendLeadEmail(lead: Lead, env: AppEnv): Promise<boolean> {
+  const serviceNames = lead.services.map((s) => SERVICE_LABELS[s] || s).join(", ");
   const rows: [string, string][] = [
     ["Name", lead.name],
     ["Phone", lead.phone],
     ["Email", lead.email || "—"],
     ["Address / city", lead.location],
-    ["Services", lead.services.join(", ") || "—"],
+    ["Services", serviceNames || "—"],
     ["Preferred contact", lead.preferred || "—"],
     ["Message", lead.message || "—"],
   ];
   const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n");
-  const html = `<h2>New estimate request</h2><table cellpadding="6">${rows
-    .map(([k, v]) => `<tr><th align="left" valign="top">${esc(k)}</th><td>${esc(v).replace(/\n/g, "<br>")}</td></tr>`)
-    .join("")}</table>`;
+  const phoneDigits = lead.phone.replace(/\D/g, "");
+  const html = `
+    <div style="font-family:system-ui,-apple-system,sans-serif;max-width:560px;color:#111">
+      <h2 style="margin:0 0 16px;border-bottom:3px solid #C46A2B;padding-bottom:8px">New Free Estimate Request</h2>
+      <table cellpadding="8" cellspacing="0" style="width:100%;border-collapse:collapse">
+        ${rows
+          .map(([k, v]) => {
+            const cell = k === "Phone" && phoneDigits.length >= 10
+              ? `<a href="tel:${esc(phoneDigits)}" style="color:#9A4E1C;font-weight:700">${esc(v)}</a>`
+              : esc(v).replace(/\n/g, "<br>");
+            return `<tr style="border-bottom:1px solid #e5e0d8"><th align="left" valign="top" style="width:150px;color:#555">${esc(k)}</th><td>${cell}</td></tr>`;
+          })
+          .join("")}
+      </table>
+    </div>`;
 
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
