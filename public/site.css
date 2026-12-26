@@ -24,7 +24,7 @@ h2{font-size:clamp(2.4rem,5vw,4rem)}
 .btn{display:inline-flex;align-items:center;gap:.6em;min-height:48px;padding:0 24px;font:700 1rem/1 var(--body);text-decoration:none;border-radius:2px;border:2px solid transparent;transition:background .15s, color .15s;cursor:pointer}
 .btn-primary{background:var(--copper-lt);color:var(--ink);position:relative}
 .btn-primary:hover{background:var(--bone)}
-.btn-ghost{border-color:var(--bone);color:var(--bone)}
+.btn-ghost{background:transparent;border-color:var(--bone);color:var(--bone)}
 .btn-ghost:hover{background:var(--bone);color:var(--ink)}
 .light .btn-ghost{border-color:var(--ink);color:var(--ink)}
 .light .btn-ghost:hover{background:var(--ink);color:var(--bone)}
@@ -188,6 +188,23 @@ footer .fine{margin-top:48px;padding-top:24px;border-top:1px solid var(--ink-3);
 .other-svc em{font-style:normal;font-size:.875rem;font-weight:700;color:var(--copper-lt);margin-top:auto;padding-top:8px}
 @media (max-width:960px){.other-svcs{grid-template-columns:1fr 1fr}}
 @media (max-width:560px){.other-svcs{grid-template-columns:1fr}}
+
+/* warranty modal dialog */
+dialog.warranty-dialog{margin:auto;width:min(620px,calc(100% - 32px));max-height:calc(100dvh - 48px);overflow:auto;padding:0;background:var(--ink);color:var(--bone);border:1px solid var(--ink-3);border-top:3px solid var(--copper-lt);border-radius:2px;box-shadow:0 24px 64px rgba(0,0,0,.72)}
+dialog.warranty-dialog::backdrop{background:rgba(0,0,0,.76);backdrop-filter:blur(3px)}
+.wd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:24px 28px 18px;border-bottom:1px solid var(--ink-3)}
+.wd-kicker{font:800 .9375rem/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--copper-lt);margin-bottom:6px}
+.wd-head h2{font-size:clamp(1.9rem,4vw,2.6rem)}
+.wd-close{width:44px;height:44px;flex:none;display:grid;place-items:center;background:transparent;border:1px solid var(--ink-3);border-radius:2px;color:var(--bone);cursor:pointer;font-size:1.5rem;line-height:1}
+.wd-close:hover{border-color:var(--copper-lt);color:var(--copper-lt)}
+.wd-body{padding:24px 28px;display:grid;gap:16px}
+.wd-body p{color:#d9d3c8;font-size:1rem;line-height:1.65}
+.wd-note{padding:16px 18px;background:var(--ink-2);border-left:3px solid var(--copper);color:#cfc9be;font-size:.9375rem;line-height:1.6}
+.wd-note strong{display:block;font-family:var(--display);font-size:1.15rem;letter-spacing:.05em;text-transform:uppercase;color:var(--bone);margin-bottom:4px}
+.wd-foot{padding:18px 28px 24px;border-top:1px solid var(--ink-3);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+@media (max-width:600px){
+  .wd-head,.wd-body,.wd-foot{padding-inline:20px}
+}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}

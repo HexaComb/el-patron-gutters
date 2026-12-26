@@ -49,15 +49,36 @@
 .trust{display:flex;flex-wrap:wrap;gap:8px 22px;list-style:none;padding:0;font-size:.9375rem;color:var(--steel)}
 .trust li{display:flex;align-items:center;gap:8px}
 .trust .stars{color:var(--copper-lt);letter-spacing:2px}
+.trust .warranty-trigger{appearance:none;background:none;border:0;padding:0;font:600 .9375rem/1.4 var(--body);color:var(--copper-lt);cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(224,138,69,.5);transition:color .15s,text-decoration-color .15s}
+.trust .warranty-trigger:hover{color:var(--bone);text-decoration-color:var(--bone)}
 
-/* manifesto */
+/* warranty band right below hero video */
+.warranty-band{background:var(--ink-2);border-bottom:1px solid var(--ink-3);padding-block:24px}
+.warranty-band .wrap{display:flex;align-items:center;justify-content:space-between;gap:20px 28px}
+.warranty-band .wb-copy{display:flex;align-items:center;gap:20px;min-width:0}
+.warranty-band .wb-badge{font:900 clamp(1.45rem,2.4vw,1.9rem)/1 var(--display);letter-spacing:.03em;text-transform:uppercase;color:var(--copper-lt);padding-right:20px;border-right:2px solid var(--copper);white-space:nowrap}
+.warranty-band p{color:#d9d3c8;font-size:.95rem;max-width:46ch}
+.warranty-band .btn{flex:none}
+@media (max-width:960px){
+  .warranty-band .wrap{flex-wrap:wrap}
+  .warranty-band .wb-copy{flex-wrap:wrap}
+}
+@media (max-width:720px){
+  .warranty-band{padding-block:22px}
+  .warranty-band .wb-badge{padding-right:0;border-right:0;padding-bottom:6px;border-bottom:2px solid var(--copper);white-space:normal}
+}
+
+/* manifesto & about */
 .manifesto{padding-block:96px;text-align:left}
 .manifesto blockquote{font:800 clamp(2.2rem,5.6vw,4.6rem)/1 var(--display);text-transform:uppercase;max-width:18ch}
 .manifesto blockquote span{color:var(--copper)}
-.manifesto .grid{display:grid;grid-template-columns:1.2fr 1fr;gap:56px;align-items:end}
-.manifesto p{color:#d9d3c8;max-width:46ch}
+.manifesto .grid{display:grid;grid-template-columns:1.15fr 1fr;gap:56px;align-items:start}
+.manifesto .about-kicker{font:800 .9375rem/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--copper-lt);margin-bottom:14px}
+.manifesto h2.about-title{font-size:clamp(1.7rem,3vw,2.25rem);margin-bottom:16px;color:var(--bone)}
+.manifesto p{color:#d9d3c8;max-width:50ch}
 .manifesto p + p{margin-top:16px}
-.sig{margin-top:24px;font-weight:700;color:var(--bone)}
+.manifesto .craft-note{margin-top:24px;padding-top:20px;border-top:1px dashed #3a3a3a;color:#cfc9be;font-size:.95rem}
+.sig{margin-top:20px;font-weight:700;color:var(--bone)}
 @media (max-width:860px){.manifesto{padding-block:64px}.manifesto .grid{grid-template-columns:1fr;gap:28px}}
 
 /* services (light) */
@@ -254,6 +275,7 @@
     <p class="drawer-label">Explore</p>
     <ul class="drawer-links">
       <li><a href="/" aria-current="page">Home</a></li>
+      <li><a href="#about">About El Patron</a></li>
       <li><a href="#details">Our Standard</a></li>
       <li><a href="#why-gutters">Why Gutters &amp; Guards</a></li>
       <li><a href="#reviews">Reviews</a></li>
@@ -279,7 +301,9 @@
         </div>
         <ul class="trust">
           <li><span class="stars" aria-hidden="true">★★★★★</span> 5-star Google reviews</li>
-          <li>Licensed · CSLB #000000</li>        </ul>
+          <li>Licensed · CSLB #000000</li>
+          <li><button type="button" class="warranty-trigger" data-warranty-open>Read about our 20-year workmanship warranty</button></li>
+        </ul>
       </div>
     </div>
     <div class="hero-media" aria-hidden="true">
@@ -308,16 +332,29 @@
   })();
   </script>
 
-  <section class="manifesto" aria-labelledby="man-h">
+  <section class="warranty-band" aria-labelledby="war-h">
+    <div class="wrap">
+      <div class="wb-copy">
+        <h2 id="war-h" class="wb-badge">20-Year Workmanship Warranty</h2>
+        <p>Every install is backed for 20 years — any installation-related defects corrected at no additional labor cost.</p>
+      </div>
+      <button type="button" class="btn btn-ghost" data-warranty-open>Read full warranty details</button>
+    </div>
+  </section>
+
+  <section class="manifesto" id="about" aria-labelledby="about-h">
     <div class="wrap grid">
       <div>
-        <h2 id="man-h" class="sr">Our philosophy</h2>
+        <p class="about-kicker">About El Patron Gutters</p>
         <blockquote>Anybody can install gutters. <span>Not everybody takes pride in the finish.</span></blockquote>
       </div>
       <div>
-        <p>Clean cuts, straight lines, proper pitch, solid fastening, sealed corners, and a finished job that looks like it belongs on your home.</p>
-        <p>We also make sure your fascia is in good shape before a single gutter goes up. Anybody can finish a job. We want to finish it right.</p>
-        <p class="sig">Javier, owner, El Patron Gutters</p>
+        <h2 id="about-h" class="about-title">How the name El Patron was earned</h2>
+        <p>Growing up in Tyler, Texas, Javier Ordorica rode along on errands with his grandfather, owner of Taqueria El Lugar. Everywhere they went, people greeted him the same way: “¿Qué tal, Patrón?” To Javier, that word meant respect, earned by treating everyone right.</p>
+        <p>He's carried that with him through 8 years of installing gutters. He started El Patron because he saw too many homes with poor gutter work, then brought his trade to California.</p>
+        <p>Today we proudly serve Central California and the Central Coast, and we work to earn that name on every home.</p>
+        <p class="craft-note">Clean cuts, straight lines, proper pitch, solid fastening, sealed corners, and fascia checked before a single gutter goes up. Anybody can finish a job — we want to finish it right.</p>
+        <p class="sig">Javier Ordorica, owner, El Patron Gutters</p>
       </div>
     </div>
   </section>
@@ -694,6 +731,28 @@
     <div class="fine"><span>© 2026 El Patron Gutters</span><a href="#">Accessibility statement</a></div>
   </div>
 </footer>
+
+<dialog id="warranty-modal" class="warranty-dialog" aria-labelledby="wd-h">
+  <div class="wd-head">
+    <div>
+      <p class="wd-kicker">El Patron Gutters</p>
+      <h2 id="wd-h">20-Year Workmanship Warranty</h2>
+    </div>
+    <button type="button" class="wd-close" data-warranty-close aria-label="Close warranty details">&times;</button>
+  </div>
+  <div class="wd-body">
+    <p>El Patron Gutters provides a 20-year workmanship warranty covering defects resulting from improper installation. This warranty ensures that all gutter components are installed according to professional standards.</p>
+    <p>Any installation-related defects will be corrected at no additional labor cost during the warranty period.</p>
+    <div class="wd-note">
+      <strong>Exclusions</strong>
+      This warranty does not cover damage caused by severe weather, falling debris, structural movement, improper maintenance, or modifications made by others.
+    </div>
+  </div>
+  <div class="wd-foot">
+    <a class="btn btn-primary" href="#contact" data-warranty-close>Get a Free Estimate</a>
+    <button type="button" class="btn btn-ghost" data-warranty-close>Close</button>
+  </div>
+</dialog>
 
 <nav class="mbar" aria-label="Quick actions">
   <a class="call" href="tel:+15555550100" aria-label="Call (555) 555-0100">Call (555) 555-0100</a>

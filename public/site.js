@@ -72,4 +72,28 @@
     addEventListener('resize', update);
     update();
   }
+
+  /* ---------- 3. 20-Year Workmanship Warranty modal ---------- */
+  const wDialog = document.getElementById('warranty-modal');
+  if (wDialog) {
+    let lastTrigger = null;
+    const closeW = () => {
+      if (wDialog.open) wDialog.close();
+      if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
+    };
+    document.querySelectorAll('[data-warranty-open]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        lastTrigger = btn;
+        if (typeof wDialog.showModal === 'function') wDialog.showModal();
+        else wDialog.setAttribute('open', '');
+      });
+    });
+    wDialog.querySelectorAll('[data-warranty-close]').forEach((btn) => {
+      btn.addEventListener('click', closeW);
+    });
+    wDialog.addEventListener('click', (e) => {
+      if (e.target === wDialog) closeW();
+    });
+  }
 })();
