@@ -180,4 +180,99 @@
       igBtn.hidden = true;
     });
   }
+
+  /* ---------- 6. Animated logo favicon (copper sheen + raindrop) ---------- */
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const size = 64;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const logoImg = new Image();
+      logoImg.decoding = 'async';
+      logoImg.onload = () => {
+        let iconLink = document.querySelector('link[rel="icon"][type="image/png"]');
+        if (!iconLink) {
+          iconLink = document.createElement('link');
+          iconLink.rel = 'icon';
+          iconLink.type = 'image/png';
+          document.head.appendChild(iconLink);
+        }
+
+        const totalFrames = 24;
+        const frames = new Array(totalFrames);
+
+        // Pre-render all 24 frames once for minimal CPU during tab animation
+        for (let f = 0; f < totalFrames; f++) {
+          const t = f / totalFrames;
+          ctx.clearRect(0, 0, size, size);
+
+          // Rounded dark background tile
+          ctx.save();
+          ctx.beginPath();
+          const r = 12;
+          ctx.moveTo(r, 0);
+          ctx.lineTo(size - r, 0);
+          ctx.quadraticCurveTo(size, 0, size, r);
+          ctx.lineTo(size, size - r);
+          ctx.quadraticCurveTo(size, size, size - r, size);
+          ctx.lineTo(r, size);
+          ctx.quadraticCurveTo(0, size, 0, size - r);
+          ctx.lineTo(0, r);
+          ctx.quadraticCurveTo(0, 0, r, 0);
+          ctx.closePath();
+          ctx.fillStyle = '#111111';
+          ctx.fill();
+          ctx.clip();
+
+          // Draw tightly-framed logo
+          ctx.drawImage(logoImg, 0, 0, size, size);
+
+          // Diagonal copper sheen sweep across logo (first half of cycle)
+          if (t < 0.55) {
+            const p = t / 0.55;
+            const sx = -24 + p * (size + 48);
+            const grad = ctx.createLinearGradient(sx - 14, 0, sx + 14, size);
+            grad.addColorStop(0, 'rgba(224,138,69,0)');
+            grad.addColorStop(0.5, 'rgba(224,138,69,0.52)');
+            grad.addColorStop(1, 'rgba(224,138,69,0)');
+            ctx.globalCompositeOperation = 'source-atop';
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, size, size);
+            ctx.globalCompositeOperation = 'source-over';
+          }
+
+          // Subtle copper gutter rail + animated raindrop along the bottom edge
+          ctx.fillStyle = '#C46A2B';
+          ctx.fillRect(0, size - 5, size, 5);
+
+          if (t >= 0.45) {
+            const dp = (t - 0.45) / 0.55;
+            const dropX = size * 0.5;
+            const dropY = size - 15 + dp * 14;
+            const dropR = 3.2 + Math.sin(dp * Math.PI) * 1.4;
+            ctx.fillStyle = '#E08A45';
+            ctx.beginPath();
+            ctx.moveTo(dropX, dropY - dropR * 1.6);
+            ctx.quadraticCurveTo(dropX + dropR, dropY, dropX, dropY + dropR);
+            ctx.quadraticCurveTo(dropX - dropR, dropY, dropX, dropY - dropR * 1.6);
+            ctx.fill();
+          }
+
+          ctx.restore();
+          frames[f] = canvas.toDataURL('image/png');
+        }
+
+        let frame = 0;
+        const tick = () => {
+          iconLink.href = frames[frame];
+          frame = (frame + 1) % totalFrames;
+        };
+        tick();
+        setInterval(tick, 140);
+      };
+      logoImg.src = '/favicon-64x64.png';
+    }
+  }
 })();
