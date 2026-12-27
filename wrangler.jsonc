@@ -13,13 +13,12 @@
   },
 
   // Non-secret settings for the contact form.
-  // Secrets (RESEND_API_KEY, optional TURNSTILE_SECRET_KEY) are set with
+  // Secrets (RESEND_API_KEY, TURNSTILE_SECRET_KEY) are set with
   // `wrangler secret put` or in Cloudflare Dashboard -> Worker Settings -> Variables and Secrets.
-  // Update CONTACT_FROM_EMAIL to your verified domain in Resend (e.g. estimates@yourdomain.com)
-  // once domain verification is complete.
+  // Verified Resend sender; keep API and Turnstile secrets in Cloudflare.
   "vars": {
     "CONTACT_TO_EMAIL": "elpatrongutters@gmail.com",
-    "CONTACT_FROM_EMAIL": "El Patron Gutters <onboarding@resend.dev>"
+    "CONTACT_FROM_EMAIL": "El Patron Gutters <estimates@elpatrongutters.com>"
   },
 
   "observability": {

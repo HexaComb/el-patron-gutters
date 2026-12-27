@@ -1028,7 +1028,7 @@ fieldset.field{border:0;padding:0;margin:0 0 16px}
               <span class="field-err" data-error-for="location"></span>
             </div>
             <div class="field">
-              <label for="f-email">Email <span class="opt">(optional)</span></label>
+              <label for="f-email">Email <span class="opt">(required if you select Email below)</span></label>
               <input id="f-email" name="email" type="email" autocomplete="email" placeholder="you@example.com">
               <span class="field-err" data-error-for="email"></span>
             </div>
@@ -1059,6 +1059,8 @@ fieldset.field{border:0;padding:0;margin:0 0 16px}
             <textarea id="f-message" name="message" placeholder="Tell us about your roofline, fascia, or drainage needs..."></textarea>
           </div>
 
+          <div class="cf-turnstile" data-sitekey="0x4AAAAAAHEoGVqR1EuufQDB" data-action="contact" data-size="flexible" data-theme="dark"></div>
+          <noscript><p>Please enable JavaScript to submit the form, or call (559) 840-9589.</p></noscript>
           <button type="submit" class="btn btn-primary form-submit">Request Free Estimate</button>
           <div id="form-status" class="form-status" role="status" aria-live="polite"></div>
         </form>
@@ -1172,6 +1174,7 @@ fieldset.field{border:0;padding:0;margin:0 0 16px}
   }, { threshold: 0.25 }).observe(v);
 })();
 </script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 <script src="/site.js" defer></script>
 <script src="gutter-fx.js" defer></script>
 </body>

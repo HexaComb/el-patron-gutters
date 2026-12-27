@@ -8,6 +8,8 @@ type Secrets = {
 type AppEnv = Env & Secrets;
 
 const MAX_FIELD = 2000;
+const CONTACT_HOSTS = new Set(["elpatrongutters.com", "www.elpatrongutters.com"]);
+const CONTACT_METHODS = new Set(["Call", "Text", "Email"]);
 const SERVICES = new Set([
   "gutter-installs",
   "downspouts",
@@ -50,11 +52,11 @@ async function handleContact(request: Request, env: AppEnv, url: URL): Promise<R
 
   // Only accept submissions from this site's own pages.
   const origin = request.headers.get("Origin");
-  if (origin && new URL(origin).host !== url.host) {
+  if (!CONTACT_HOSTS.has(url.hostname) || origin !== url.origin) {
     return json({ ok: false, error: "Forbidden" }, 403);
   }
 
-  if (!env.RESEND_API_KEY || !env.CONTACT_TO_EMAIL || !env.CONTACT_FROM_EMAIL) {
+  if (!env.RESEND_API_KEY || !env.CONTACT_TO_EMAIL || !env.CONTACT_FROM_EMAIL || !env.TURNSTILE_SECRET_KEY) {
     return json({ ok: false, error: "The contact form isn't set up yet. Please call (559) 840-9589." }, 503);
   }
 
@@ -68,11 +70,10 @@ async function handleContact(request: Request, env: AppEnv, url: URL): Promise<R
   // Honeypot: real visitors never see or fill the "company" field.
   if (str(fields.company)) return json({ ok: true });
 
-  // Verify Turnstile automatically when TURNSTILE_SECRET_KEY is configured.
-  if (env.TURNSTILE_SECRET_KEY) {
-    const token = str(fields["cf-turnstile-response"]);
-    const human = await verifyTurnstile(token, env.TURNSTILE_SECRET_KEY, request.headers.get("CF-Connecting-IP"));
-    if (!human) return json({ ok: false, error: "Please complete the verification and try again." }, 400);
+  // Require a fresh token for this action and exact production hostname.
+  const token = fields["cf-turnstile-response"];
+  if (typeof token !== "string" || !await verifyTurnstile(token, env.TURNSTILE_SECRET_KEY, request.headers.get("CF-Connecting-IP"), url.hostname)) {
+    return json({ ok: false, error: "Please complete the verification and try again." }, 403);
   }
 
   const lead: Lead = {
@@ -89,10 +90,12 @@ async function handleContact(request: Request, env: AppEnv, url: URL): Promise<R
   if (!lead.name) errors.name = "Enter your name.";
   if (lead.phone.replace(/\D/g, "").length < 10) errors.phone = "Enter a 10-digit phone number.";
   if (!lead.location) errors.location = "Enter your street address or city.";
+  if (!CONTACT_METHODS.has(lead.preferred)) errors.preferred = "Select a contact method.";
+  if (lead.preferred === "Email" && !lead.email) errors.email = "Enter your email so Javier can reply.";
   if (lead.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) errors.email = "Enter a valid email or leave it blank.";
   if (Object.keys(errors).length) return json({ ok: false, error: "Please fix the highlighted fields.", errors }, 422);
 
-  const sent = await sendLeadEmail(lead, env);
+  const sent = await sendLeadEmail(lead, env).catch(() => false);
   if (!sent) {
     return json({ ok: false, error: "Something went wrong sending your request. Please call (559) 840-9589." }, 502);
   }
@@ -119,16 +122,22 @@ async function readFields(request: Request): Promise<Record<string, string | str
   return out;
 }
 
-async function verifyTurnstile(token: string, secret: string, ip: string | null): Promise<boolean> {
-  if (!token) return false;
-  const body = new FormData();
-  body.append("secret", secret);
-  body.append("response", token);
-  if (ip) body.append("remoteip", ip);
-  const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body });
-  if (!res.ok) return false;
-  const data = (await res.json()) as { success?: boolean };
-  return data.success === true;
+async function verifyTurnstile(token: string, secret: string, ip: string | null, hostname: string): Promise<boolean> {
+  if (!token || token.length > 2048 || !CONTACT_HOSTS.has(hostname)) return false;
+  const body = new URLSearchParams({ secret, response: token });
+  if (ip) body.set("remoteip", ip);
+  try {
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      body,
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return false;
+    const data = await res.json() as { success?: boolean; action?: string; hostname?: string };
+    return data.success === true && data.action === "contact" && data.hostname === hostname;
+  } catch {
+    return false;
+  }
 }
 
 async function sendLeadEmail(lead: Lead, env: AppEnv): Promise<boolean> {

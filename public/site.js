@@ -132,11 +132,13 @@
       const phone = String(fd.get('phone') || '').trim();
       const location = String(fd.get('location') || '').trim();
       const email = String(fd.get('email') || '').trim();
+      const preferred = String(fd.get('preferred') || '');
 
       let invalid = false;
       if (!name) { setFieldError('name', 'Enter your name.'); invalid = true; }
       if (phone.replace(/\D/g, '').length < 10) { setFieldError('phone', 'Enter a 10-digit phone number.'); invalid = true; }
       if (!location) { setFieldError('location', 'Enter your street address or city.'); invalid = true; }
+      if (preferred === 'Email' && !email) { setFieldError('email', 'Enter your email so Javier can reply.'); invalid = true; }
       if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { setFieldError('email', 'Enter a valid email or leave it blank.'); invalid = true; }
       if (invalid) {
         setStatus('err', 'Please fix the highlighted fields.');
@@ -145,6 +147,10 @@
         return;
       }
 
+      if (!fd.get('cf-turnstile-response')) {
+        setStatus('err', 'Please complete the security verification or call (559) 840-9589.');
+        return;
+      }
       if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'Sending...'; }
       try {
         const res = await fetch('/api/contact', {
@@ -165,6 +171,7 @@
       } catch {
         setStatus('err', 'Could not send right now. Please call or text (559) 840-9589.');
       } finally {
+        try { window.turnstile?.reset(); } catch { /* Widget may not be available. */ }
         if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = defaultLabel; }
       }
     });
