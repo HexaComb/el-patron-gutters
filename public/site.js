@@ -169,4 +169,15 @@
       }
     });
   }
+
+  /* ---------- 5. Instagram feed "Load more" ---------- */
+  const igBtn = document.getElementById('ig-load-more');
+  if (igBtn) {
+    igBtn.addEventListener('click', () => {
+      const hiddenTiles = document.querySelectorAll('.ig-tile.ig-extra[hidden]');
+      hiddenTiles.forEach((tile) => { tile.hidden = false; });
+      igBtn.setAttribute('aria-expanded', 'true');
+      igBtn.hidden = true;
+    });
+  }
 })();
