@@ -31,9 +31,56 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/api/contact") return handleContact(request, env, url);
     if (url.pathname.startsWith("/api/")) return json({ ok: false, error: "Not found" }, 404);
+    if (url.pathname === "/video/javier-story.mp4") return serveStory(request, env.ASSETS);
     return env.ASSETS.fetch(request);
   },
 } satisfies ExportedHandler<AppEnv>;
+
+// The static asset binding returns the entire MP4 for a Range request.
+// Support the single byte ranges used by video players, including Safari's initial probe.
+async function serveStory(request: Request, assets: Fetcher): Promise<Response> {
+  const asset = await assets.fetch(request);
+  if (asset.status !== 200) return asset;
+
+  const headers = new Headers(asset.headers);
+  headers.set("Accept-Ranges", "bytes");
+  const range = /^bytes=(\d*)-(\d*)$/i.exec(request.headers.get("Range") ?? "");
+  const ifRange = request.headers.get("If-Range");
+  if (request.method !== "GET" || !asset.body || !range || (!range[1] && !range[2]) ||
+      (ifRange && ifRange !== headers.get("ETag") && ifRange !== headers.get("Last-Modified"))) {
+    return new Response(asset.body, { headers });
+  }
+
+  // Local asset bindings can omit Content-Length. Measure the file only in that case.
+  const buffer = asset.headers.has("Content-Length") ? null : await asset.blob();
+  const size = buffer?.size ?? Number(asset.headers.get("Content-Length"));
+  const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+  const end = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+  if (start > end) {
+    if (!buffer) await asset.body.cancel();
+    return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
+  }
+
+  headers.set("Content-Range", `bytes ${start}-${end}/${size}`);
+  headers.set("Content-Length", String(end - start + 1));
+  if (buffer) return new Response(buffer.slice(start, end + 1), { status: 206, headers });
+  if (start === 0 && end === size - 1) return new Response(asset.body, { status: 206, headers });
+
+  // Forward only the requested bytes without buffering the whole video in the Worker.
+  const { readable, writable } = new FixedLengthStream(end - start + 1);
+  let offset = 0;
+  const slice = new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, controller) {
+      const from = Math.max(0, start - offset);
+      const to = Math.min(chunk.length, end + 1 - offset);
+      if (from < to) controller.enqueue(chunk.subarray(from, to));
+      offset += chunk.length;
+      if (offset > end) controller.terminate();
+    },
+  });
+  asset.body.pipeThrough(slice).pipeTo(writable).catch(() => { /* Client disconnected or sought again. */ });
+  return new Response(readable, { status: 206, headers });
+}
 
 type Lead = {
   name: string;

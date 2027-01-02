@@ -5,11 +5,11 @@
   "compatibility_date": "2026-11-20",
 
   // The site itself is plain static files in ./public, served by Cloudflare's
-  // asset layer. Only /api/* runs this Worker's code (contact form endpoint).
+  // asset layer, except for the contact API and byte-range video playback.
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/video/javier-story.mp4"]
   },
 
   // Non-secret settings for the contact form.
