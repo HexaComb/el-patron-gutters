@@ -89,18 +89,47 @@
   .ht-copy{min-width:190px}
 }
 
-/* manifesto & about */
-.manifesto{padding-block:96px;text-align:left}
-.manifesto blockquote{font:800 clamp(2.2rem,5.6vw,4.6rem)/1 var(--display);text-transform:uppercase;max-width:18ch}
-.manifesto blockquote span{color:var(--copper)}
-.manifesto .grid{display:grid;grid-template-columns:1.15fr 1fr;gap:56px;align-items:start}
-.manifesto .about-kicker{font:800 .9375rem/1 var(--display);letter-spacing:.12em;text-transform:uppercase;color:var(--copper-lt);margin-bottom:14px}
-.manifesto h2.about-title{font-size:clamp(1.7rem,3vw,2.25rem);margin-bottom:16px;color:var(--bone)}
-.manifesto p{color:#d9d3c8;max-width:50ch}
-.manifesto p + p{margin-top:16px}
-.manifesto .craft-note{margin-top:24px;padding-top:20px;border-top:1px dashed #3a3a3a;color:#cfc9be;font-size:.95rem}
-.sig{margin-top:20px;font-weight:700;color:var(--bone)}
-@media (max-width:860px){.manifesto{padding-block:64px}.manifesto .grid{grid-template-columns:1fr;gap:28px}}
+/* Javier's story */
+.origin{padding-block:clamp(56px,7vw,96px)}
+.origin .wrap{display:grid;grid-template-columns:minmax(0, .82fr) minmax(0,1.18fr);column-gap:clamp(32px,5vw,72px);align-items:center}
+.origin-kicker{display:flex;align-items:center;gap:12px;color:var(--copper-lt);font:800 1rem/1 var(--display);letter-spacing:.12em;text-transform:uppercase}
+.origin-kicker::before{content:"";width:36px;height:2px;background:currentColor}
+.origin h2{font-size:clamp(2.15rem,4.35vw,3.5rem);line-height:1.05;text-wrap:balance;margin:18px 0}
+.origin h2 span{display:block;color:var(--copper-lt)}
+.origin-intro{max-width:44ch;color:#d9d3c8;text-wrap:pretty}
+.origin-player{position:relative;background:var(--ink-2);border-radius:2px}
+.origin-player video{display:block;width:100%;aspect-ratio:1276/718;height:auto;border-radius:inherit}
+.origin-play{position:absolute;inset:0;width:100%;padding:clamp(16px,2.3vw,32px);border:0;border-radius:inherit;text-align:left;background:linear-gradient(28deg,rgba(0,0,0,.76),rgba(0,0,0,.42) 24%,transparent 55%);color:#fff;cursor:pointer}
+.origin-play:not([hidden]){display:flex;gap:14px;align-items:flex-end}
+.origin-play svg{width:clamp(50px,4.8vw,68px);aspect-ratio:1;border-radius:50%;background:var(--copper-lt);fill:var(--ink);flex:none}
+.origin-play:hover svg,.origin-play:focus-visible svg{background:var(--bone)}
+.origin-play span{margin-bottom:4px;font:800 clamp(1.15rem,1.7vw,1.5rem)/1.1 var(--display);letter-spacing:.025em;text-transform:uppercase}
+.origin-play small{display:block;margin-top:5px;font:600 .875rem/1 var(--body);letter-spacing:.04em}
+.origin-warranty,.origin-caption{align-self:start;margin-top:14px;border-top:1px solid #393633;color:#d9d3c8;font-size:.9375rem}
+.origin-warranty button,.origin-caption summary{appearance:none;border:0;background:none;padding:0;min-height:44px;font:600 .9375rem/1.4 var(--body);cursor:pointer;color:var(--copper-lt)}
+.origin-warranty button:hover,.origin-caption summary:hover{color:var(--bone)}
+.origin-error{margin-top:12px;color:var(--bone)}
+.origin-caption summary{display:flex;align-items:center;gap:8px;list-style:none}
+.origin-caption summary::-webkit-details-marker{display:none}
+.origin-caption summary span:first-child{margin-right:auto;font-weight:400;color:#d9d3c8}
+.origin-caption strong{color:var(--bone)}
+.origin-caption summary::after{content:"+";font-size:1.3rem}
+.origin-caption[open] summary::after{content:"−"}
+.origin-caption p{margin-top:14px;font-size:1rem;line-height:1.65}
+@media(max-width:860px){
+  .origin .wrap{grid-template-columns:minmax(0,1fr);max-width:680px}
+  .origin h2{font-size:clamp(2rem,10vw,3.8rem);margin:14px 0}
+  .origin-intro{max-width:58ch}
+  .origin-player{margin-top:24px}
+  .origin-warranty{margin-top:4px}
+}
+@media(min-width:861px){.origin-warranty{grid-column:1;grid-row:2}}
+@media(max-width:480px){
+  .origin-play span{margin-bottom:16px}
+  .origin-play b{display:none}
+  .origin-play small{margin:0;font-size:1rem}
+  .origin-caption summary{font-size:.8125rem}
+}
 
 /* services (light) */
 .light{background:var(--bone);color:var(--ink)}
@@ -424,6 +453,17 @@ fieldset.field{border:0;padding:0;margin:0 0 16px}
       }
     },
     {
+      "@type": "VideoObject",
+      "@id": "https://elpatrongutters.com/#origin-video",
+      "name": "The story behind El Patron Gutters",
+      "description": "Javier Ordorica tells how his grandfather's taqueria in Tyler, Texas, inspired the name of his gutter business in Fresno.",
+      "thumbnailUrl": "https://elpatrongutters.com/video/javier-story-poster.jpg",
+      "contentUrl": "https://elpatrongutters.com/video/javier-story.mp4",
+      "uploadDate": "2027-01-01",
+      "duration": "PT2M15S",
+      "publisher": { "@id": "https://elpatrongutters.com/#business" }
+    },
+    {
       "@type": "WebSite",
       "@id": "https://elpatrongutters.com/#website",
       "url": "https://elpatrongutters.com/",
@@ -566,20 +606,37 @@ fieldset.field{border:0;padding:0;margin:0 0 16px}
     </div>
   </section>
 
-  <section class="manifesto" id="about" aria-labelledby="about-h">
-    <div class="wrap grid">
+  <section class="origin" id="about" aria-labelledby="about-h">
+    <div class="wrap">
       <div>
-        <p class="about-kicker">About El Patron Gutters</p>
-        <blockquote>Anybody can install gutters. <span>Not everybody takes pride in the finish.</span></blockquote>
+        <p class="origin-kicker">The story behind El Patron</p>
+        <h2 id="about-h">“Why does everybody call my grandpa <span>Patrón?”</span></h2>
+        <p class="origin-intro">Javier went shopping for a truck and wound up with a gutter machine. The story of El Patron starts years earlier, on tortilla runs for his grandpa’s taqueria in Tyler, Texas.</p>
       </div>
-      <div>
-        <h2 id="about-h" class="about-title">How the name El Patron was earned</h2>
-        <p>Growing up in Tyler, Texas, Javier Ordorica spent his days riding along on errands with his grandfather, owner of Taqueria El Lugar. Everywhere they went, people greeted his grandpa the same way: “¿Qué tal, Patrón?”</p>
-        <p>He wasn't the boss of those people. He earned that name by how he treated them, with honesty, hard work and respect. Javier never forgot it.</p>
-        <p>After 8 years of installing gutters, he knew homeowners deserved quality work they could count on. So he started his own company and named it after the man who taught him what that word really means. Then he brought his trade to California.</p>
-        <p>That's why we take pride in everything we do, from the first measurement to the final cleanup. As Javier puts it: “At the end of the day, when we pack up and leave, it's my grandfather's name on that home. I'm going to protect that name.”</p>
-        <p class="craft-note">Today, El Patron Gutters proudly serves Central California and the Central Coast. Every gutter is custom-made on site and backed by a <button type="button" class="warranty-trigger" data-warranty-open style="appearance:none;background:none;border:0;padding:0;font:inherit;color:var(--copper-lt);cursor:pointer;text-decoration:underline;text-underline-offset:4px">20-year workmanship warranty</button>. Our goal is simple: earn the name El Patron on every home we touch.</p>
-        <p class="sig">Javier Ordorica, owner, El Patron Gutters</p>
+      <div class="origin-player">
+        <video id="origin-video" controls playsinline preload="none" width="1276" height="718" poster="video/javier-story-poster.jpg" src="video/javier-story.mp4" aria-label="Javier Ordorica tells the story behind El Patron Gutters. 2 minutes 15 seconds, captioned.">
+          <a href="video/javier-story.mp4">Watch Javier’s story</a>
+        </video>
+        <button class="origin-play" type="button" aria-label="Watch Javier’s story, 2 minutes 15 seconds" aria-controls="origin-video" hidden>
+          <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M25 19 45 32 25 45Z"/></svg>
+          <span><b>Watch Javier’s story</b><small>2:15</small></span>
+        </button>
+        <p class="origin-error" role="status" hidden>The video couldn’t load. You can read Javier’s story below.</p>
+      </div>
+      <details class="origin-caption">
+        <summary><span><strong>Javier Ordorica</strong> · Owner</span><span>Read transcript</span></summary>
+        <p>Why does everybody call my grandpa Patrón? It’s not like he’s their boss or anything, right?</p>
+        <p>I was born and raised in Tyler, Texas. Small little country town. My grandfather, about 25 years ago, he migrated from Jalpa, Zacatecas, and he started his own business in Texas. It’s called Taqueria El Lugar. I was surrounded by entrepreneurs, and later my dad stepped into the same field.</p>
+        <p>But I remember growing up and riding around town with my grandfather all the time. I was probably with him more times than not, whether it was going to pick up meat for his restaurant or picking up tortillas, running his errands. But it never failed. Every place we went, just about every single person always greeted my grandfather with <span lang="es">“¿Qué tal, Patrón?”</span></p>
+        <p>I moved to California when I was 17, and I’ve always wanted to have my own business. I didn’t know what it would be. I thought that I would be in the restaurant industry just like my family. I think I got tired of going home every day smelling like tacos.</p>
+        <p>So I found myself in the gutter trade. I didn’t know anything getting into it, right? But a few years later I found myself as the lead guy, just picking up the truck in the morning. All the material was there and I was going out and doing the jobs. Gained a lot of experience back in Texas and I started thinking, like, man, if I’m the lead guy, I think I could do this on my own, right?</p>
+        <p>Three years ago I moved back to California, the Central Valley in Fresno. Crazy story. I actually was gonna go to Redding and buy a truck. And then I just happened to get on Facebook Marketplace and I found a gutter machine. I was like, “You know what? I’m gonna go buy this instead of this truck.” Had to jump through the hurdles of getting my contractor’s license to legally operate here.</p>
+        <p>But then when it came down to starting the official business, I Googled a lot of companies that are in Fresno, and I saw a lot of them just had either their first name or their last name, just Gutters. And I didn’t want to name it Javier’s Gutters.</p>
+        <p>I remembered growing up, everywhere I went, my grandpa being called Patrón. Why did people call him that, right? It was because they respected him. They saw the hard work that he put into the restaurant business. And so I was like, man, that’s it. El Patron Gutters.</p>
+        <p>So to me, it’s more than just installing gutters, because when I leave your house, it’s my grandfather’s name on your home. And to me, that means the world to me, right? Because I want to protect his name.</p>
+      </details>
+      <div class="origin-warranty">
+        <button type="button" data-warranty-open>Our 20-year workmanship warranty</button>
       </div>
     </div>
   </section>
@@ -1156,6 +1213,36 @@ fieldset.field{border:0;padding:0;margin:0 0 16px}
   <a class="call" href="tel:+15598409589" aria-label="Call (559) 840-9589">Call (559) 840-9589</a>
   <a class="est" href="#contact">Free Estimate</a>
 </nav>
+<script>
+(() => {
+  const video = document.getElementById('origin-video');
+  const button = document.querySelector('.origin-play');
+  const reviews = document.querySelector('.reel video');
+  const showCover = () => {
+    video.controls = false;
+    button.hidden = false;
+  };
+  showCover();
+  button.addEventListener('click', () => {
+    button.hidden = true;
+    video.controls = true;
+    video.focus({preventScroll:true});
+    video.play().catch(() => { /* Native controls remain available to retry. */ });
+  });
+  video.addEventListener('error', () => {
+    document.querySelector('.origin-error').hidden = false;
+    document.querySelector('.origin-caption').open = true;
+  });
+  video.addEventListener('ended', () => {
+    const focused = document.activeElement === video;
+    video.load();
+    showCover();
+    if (focused) button.focus({preventScroll:true});
+  });
+  video.addEventListener('play', () => reviews?.pause());
+  reviews?.addEventListener('play', () => video.pause());
+})();
+</script>
 <script>
 (() => {
   const v = document.getElementById('detail-video');
